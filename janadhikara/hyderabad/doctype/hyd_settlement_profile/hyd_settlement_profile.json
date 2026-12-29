@@ -80,7 +80,7 @@
  "autoname": "HYD-SET-.####",
  "naming_rule": "Expression (old style)",
  "creation": "2026-11-16 15:00:00.000000",
- "modified": "2026-12-08 11:30:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
  "links": [
   {
    "group": "Households",
@@ -583,10 +583,10 @@
   },
   {
    "fieldname": "q2_16_states_the_migrants_come_from",
-   "fieldtype": "Select",
-   "options": "\nAndhra Pradesh\nArunachal Pradesh\nAssam\nBihar\nChhattisgarh\nGoa\nGujarat\nHaryana\nHimachal Pradesh\nJharkhand\nKarnataka\nKerala\nMadhya Pradesh\nMaharashtra\nManipur\nMeghalaya\nMizoram\nNagaland\nOdisha\nPunjab\nRajasthan\nSikkim\nTamil Nadu\nTelangana\nTripura\nUttar Pradesh\nUttarakhand\nWest Bengal",
+   "fieldtype": "Small Text",
+   "options": "Andhra Pradesh\nArunachal Pradesh\nAssam\nBihar\nChhattisgarh\nGoa\nGujarat\nHaryana\nHimachal Pradesh\nJharkhand\nKarnataka\nKerala\nMadhya Pradesh\nMaharashtra\nManipur\nMeghalaya\nMizoram\nNagaland\nOdisha\nPunjab\nRajasthan\nSikkim\nTamil Nadu\nTelangana\nTripura\nUttar Pradesh\nUttarakhand\nWest Bengal",
    "label": "2.16. States the migrants come from",
-   "description": "Shown for Inter-State and Both.",
+   "description": "Shown for Inter-State and Both. Select all that apply.",
    "depends_on": "eval:doc.q2_15_type_of_migrants && doc.q2_15_type_of_migrants != \"Intra-State\""
   },
   {
