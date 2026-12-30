@@ -11,7 +11,7 @@ from janadhikara.city_pack import city_doctype, city_languages, city_prefix, das
 PRIVILEGED_ROLES = {"Administrator", "System Manager", "Program Coordinator"}
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 def get_app_branding():
 	"""Return the Janadhikara Vue app's configurable logo/name/login text, set from
 	the desk via App Setting, for the header and login page to render.
@@ -84,7 +84,7 @@ def get_city_config(settings=None):
 	return get_city(settings.city_name) or CITY_DEFAULTS
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 def get_session_user():
 	"""Who is signed in, or None when nobody is. The app asks this the moment it opens; Frappe's own
 	frappe.auth.get_logged_user refuses a signed-out visitor with a 403 and a traceback in the server log
@@ -92,7 +92,7 @@ def get_session_user():
 	return None if frappe.session.user == "Guest" else frappe.session.user
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 def get_login_options():
 	"""What the login page should offer besides email + password: one entry
 	per enabled Social Login Key (Google, GitHub, Office 365, Frappe, custom
@@ -145,7 +145,7 @@ def get_login_options():
 PWA_ICON_SIZES = [64, 192, 512]
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 def get_pwa_manifest():
 	"""Serve the Web App Manifest with icons pointing at App Setting.app_logo
 	(resized on request by get_pwa_icon below) instead of the static PNGs
@@ -218,7 +218,7 @@ def _app_logo_cache_key(app_logo):
 
 
 @frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method, frappe-semgrep-rules.rules.security.missing-argument-type-hint
-	allow_guest=True
+	allow_guest=True, methods=["GET", "POST"], rate_limit=None
 )  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method, frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_pwa_icon(size="512", maskable=None):
 	"""Resize App Setting.app_logo into a square PNG at the requested size
