@@ -176,9 +176,10 @@ def ensure_task_title(doc, method=None):
 
 
 # --- Team worklists ---------------------------------------------------------
-# A partner admin / supervisor can look at the worklists of the people they
-# oversee (read-only); programme-level roles see every partner's workers.
-PROGRAMME_ROLES = {"System Manager", "Program Coordinator", "Program Manager"}
+# A partner admin / program manager can look at the worklists of their own
+# partner's workers (read-only); programme-level roles see every partner's workers.
+PROGRAMME_ROLES = {"System Manager", "Program Coordinator"}
+PARTNER_LEAD_ROLES = {"Organization Admin", "Program Manager"}
 
 
 @frappe.whitelist()
@@ -197,7 +198,7 @@ def get_team_members():
 		employee = get_user_employee()
 		if not employee:
 			return []
-		if "Organization Admin" in roles:
+		if roles & PARTNER_LEAD_ROLES:
 			filters["parent"] = employee.parent
 		else:
 			return []
