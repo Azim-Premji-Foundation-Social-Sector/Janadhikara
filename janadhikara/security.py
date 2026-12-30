@@ -24,11 +24,11 @@ def add_security_headers(response=None, request=None):
 
 
 # --- Per-partner data isolation --------------------------------------------------------------
-# A worker sees and edits only the records of their own partner organisation. The programme team
-# (System Manager, Program Coordinator, Program Manager) sees every partner; anyone else who is not a
-# partner worker sees nothing.
+# A worker (ORW, Organization Admin, Program Manager) sees and edits only the records of their own
+# partner organisation. The programme team (System Manager, Program Coordinator) sees every partner;
+# anyone else who is not a partner worker sees nothing.
 
-PROGRAMME_ROLES = {"System Manager", "Program Coordinator", "Program Manager"}
+PROGRAMME_ROLES = {"System Manager", "Program Coordinator"}
 from janadhikara.patna import PATNA_RECORDS
 
 PARTNER_FIELD = {
