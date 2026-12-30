@@ -36,7 +36,15 @@
   "listing_status",
   "column_break_listing",
   "streets_count",
+  "streets_signed_off",
   "households_listed",
+  "section_answers",
+  "answers_filled",
+  "column_break_answers_1",
+  "answers_unable",
+  "column_break_answers_2",
+  "answers_blank",
+  "unable_to_capture",
   "section_assignment",
   "partner_organization",
   "organization_name",
@@ -210,13 +218,13 @@
    "options": "User"
   },
   {
-   "default": "Yet to start",
-   "description": "Set Validated by AC only after the AC has confirmed that every street is covered and no household is missing.",
+   "description": "Worked out by the app from the streets and households: nobody picks it.",
    "fieldname": "listing_status",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Line-listing status",
-   "options": "\nYet to start\nIn Progress\nCompleted by CO\nHHs pending to be enrolled\nValidated by AC\n2nd round in progress\n2nd round completed"
+   "options": "\nNot started\nListing in progress\nAll streets signed off",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_listing",
@@ -231,10 +239,56 @@
   },
   {
    "description": "Counted by the app.",
+   "fieldname": "streets_signed_off",
+   "fieldtype": "Int",
+   "label": "Streets signed off by the AC",
+   "read_only": 1
+  },
+  {
+   "description": "Counted by the app. Compare it with the estimated number of households.",
    "fieldname": "households_listed",
    "fieldtype": "Int",
    "label": "Households listed",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_answers",
+   "fieldtype": "Section Break",
+   "label": "Answers"
+  },
+  {
+   "description": "This settlement form's own questions. Counted by the app.",
+   "fieldname": "answers_filled",
+   "fieldtype": "Int",
+   "label": "Answers filled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_answers_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "answers_unable",
+   "fieldtype": "Int",
+   "label": "Unable to capture",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_answers_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "answers_blank",
+   "fieldtype": "Int",
+   "label": "Not asked yet (blank)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unable_to_capture",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Unable to capture",
+   "options": "settlement_type\ntenement_buildings\nestimated_households\nland_owners\neviction_threat\neviction_scenario\nsafety_concerns\nlocation_details\ngeo_location"
   },
   {
    "collapsible": 1,

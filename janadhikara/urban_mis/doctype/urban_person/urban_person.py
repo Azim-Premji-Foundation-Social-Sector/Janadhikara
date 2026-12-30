@@ -8,7 +8,7 @@ from frappe import _
 from frappe.utils import cint, getdate, nowdate
 
 from janadhikara.urban_mis.doctype.urban_household.urban_household import refresh_persons_count
-from janadhikara.urban_mis.record import UrbanRecord
+from janadhikara.urban_mis.record import UrbanRecord, unable_marked
 
 OLDEST = 110
 
@@ -23,12 +23,17 @@ class UrbanPerson(UrbanRecord):
 		super().validate()
 		self.set_age_and_birth_date()
 		self.ask_adults_only()
+		self.validate_living_status()
 		self.mark_respondent()
 		self.warn_if_listed_twice()
 
 	def set_age_and_birth_date(self):
 		"""The date of birth gives the age. When only the age is known, the date is set to 1 January of the year of
 		birth and marked approximate, to be corrected later from a document."""
+		if "age" in unable_marked(self):
+			self.date_of_birth = self.age = None
+			self.dob_approximate = 0
+			return
 		dob_changed = self.date_of_birth and (self.is_new() or self.has_value_changed("date_of_birth"))
 		age_changed = self.age not in (None, "") and (self.is_new() or self.has_value_changed("age"))
 		if self.date_of_birth and (dob_changed or not age_changed):
@@ -46,9 +51,20 @@ class UrbanPerson(UrbanRecord):
 		if cint(self.age) > OLDEST:
 			frappe.throw(_("The age can't be above {0}. Check the date of birth.").format(OLDEST))
 
+	def not_asked(self):
+		"""Phone and marital status are asked of adults only (an unknown age counts as not adult)."""
+		hidden = set()
+		if self.age in (None, "") or cint(self.age) < 18:
+			hidden |= {"contact_number", "marital_status"}
+		if self.no_own_phone:
+			hidden.add("contact_number")
+		if self.living_status != "Deceased":
+			hidden.add("date_of_death")
+		return hidden
+
 	def ask_adults_only(self):
 		"""Phone number and marital status are asked of adults only."""
-		if cint(self.age) < 18:
+		if self.age in (None, "") or cint(self.age) < 18:
 			self.contact_number = None
 			self.no_own_phone = 0
 			self.marital_status = None
@@ -93,3 +109,9 @@ class UrbanPerson(UrbanRecord):
 
 	def after_delete(self):
 		refresh_persons_count(self.household)
+
+	def validate_living_status(self):
+		if not self.living_status:
+			self.living_status = "Active"
+		if self.living_status != "Deceased":
+			self.date_of_death = None

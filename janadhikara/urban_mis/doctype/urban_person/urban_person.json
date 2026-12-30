@@ -25,8 +25,19 @@
   "contact_number",
   "marital_status",
   "has_difficulty",
+  "section_living",
+  "living_status",
+  "column_break_living",
+  "date_of_death",
   "section_closing",
   "general_remarks",
+  "section_answers",
+  "answers_filled",
+  "column_break_answers_1",
+  "answers_unable",
+  "column_break_answers_2",
+  "answers_blank",
+  "unable_to_capture",
   "section_assignment",
   "partner_organization",
   "organization_name",
@@ -92,6 +103,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:!(doc.unable_to_capture||\"\").split(\"\\n\").includes(\"age\")",
    "description": "Pick the date from the calendar. If the family does not know it, leave it empty and enter the age in years below.",
    "fieldname": "date_of_birth",
    "fieldtype": "Date",
@@ -152,6 +164,31 @@
    "options": "\nYes\nNo"
   },
   {
+   "depends_on": "eval:doc.creation",
+   "fieldname": "section_living",
+   "fieldtype": "Section Break",
+   "label": "Living status"
+  },
+  {
+   "default": "Active",
+   "description": "Active at listing. Change it on a later visit if the person has moved out or died.",
+   "fieldname": "living_status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nMoved out\nDeceased"
+  },
+  {
+   "fieldname": "column_break_living",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.living_status==\"Deceased\"",
+   "fieldname": "date_of_death",
+   "fieldtype": "Date",
+   "label": "Date of death",
+   "mandatory_depends_on": "eval:doc.living_status==\"Deceased\""
+  },
+  {
    "fieldname": "section_closing",
    "fieldtype": "Section Break",
    "label": "Closing"
@@ -161,6 +198,45 @@
    "fieldname": "general_remarks",
    "fieldtype": "Small Text",
    "label": "General Remarks"
+  },
+  {
+   "fieldname": "section_answers",
+   "fieldtype": "Section Break",
+   "label": "Answers"
+  },
+  {
+   "description": "This person's questions, counted by the app.",
+   "fieldname": "answers_filled",
+   "fieldtype": "Int",
+   "label": "Answers filled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_answers_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "answers_unable",
+   "fieldtype": "Int",
+   "label": "Unable to capture",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_answers_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "answers_blank",
+   "fieldtype": "Int",
+   "label": "Not asked yet (blank)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unable_to_capture",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Unable to capture",
+   "options": "age\ngender\ncontact_number\nmarital_status\nhas_difficulty"
   },
   {
    "collapsible": 1,
@@ -196,13 +272,7 @@
   }
  ],
  "index_web_pages_for_search": 0,
- "links": [
-  {
-   "group": "Consent",
-   "link_doctype": "Urban Consent",
-   "link_fieldname": "person"
-  }
- ],
+ "links": [],
  "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Urban MIS",

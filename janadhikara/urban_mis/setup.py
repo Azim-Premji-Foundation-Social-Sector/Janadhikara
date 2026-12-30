@@ -13,7 +13,6 @@ ITEMS = [
 	("Urban Street", "Street", "urban-street"),
 	("Urban Household", "Household", "urban-household"),
 	("Urban Person", "Person", "urban-person"),
-	("Urban Consent", "Consent", "urban-consent"),
 	("Urban Land Owner", "Land Owners", "urban-land-owner"),
 ]
 # A sample to start from: each city replaces it with its own departments and boards.
@@ -25,7 +24,10 @@ LAND_OWNERS = [
 	"Railways",
 	"Defence / Cantonment",
 	"Any other",
+	"Not known",
 ]
+# Consent is parked until the consent arrangement moves (Mathew, 30 Dec 2026): the record stays, off the card.
+PARKED = ("Urban Consent",)
 
 
 def ensure_urban_mis():
@@ -40,6 +42,20 @@ def ensure_urban_mis():
 					ignore_permissions=True
 				)
 		done.add("land_owners")
+	if "land_owner_not_known" not in done and frappe.db.table_exists("Urban Land Owner"):
+		# so that a guess is not recorded; added once to sites that got the list before it
+		if not frappe.db.exists("Urban Land Owner", "Not known"):
+			frappe.get_doc({"doctype": "Urban Land Owner", "owner_name": "Not known", "enabled": 1}).insert(
+				ignore_permissions=True
+			)
+		done.add("land_owner_not_known")
+	if "consent_parked" not in done and frappe.db.exists("App Module Group", GROUP):
+		group = frappe.get_doc("App Module Group", GROUP)
+		kept = [item for item in group.items if item.doctype_name not in PARKED]
+		if len(kept) != len(group.items):
+			group.items = kept
+			group.save(ignore_permissions=True)
+		done.add("consent_parked")
 	frappe.db.set_default(DONE_KEY, frappe.as_json(sorted(done)))
 
 
@@ -62,7 +78,7 @@ def _make_group():
 			"icon": "list-ordered",
 			"color": "Purple",
 			"use_sidebar": 0,
-			"description": "Line listing: settlements, streets, households and people, with each adult's consent.",
+			"description": "Line listing: settlements, streets, households and people.",
 			"sort_order": last + 1,
 			"items": [
 				{

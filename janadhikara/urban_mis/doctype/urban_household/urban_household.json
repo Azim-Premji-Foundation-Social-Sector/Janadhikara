@@ -36,9 +36,17 @@
   "persons_count",
   "section_closing",
   "general_remarks",
-  "column_break_closing",
-  "validation_status",
-  "validation_comments",
+  "section_answers",
+  "answers_filled",
+  "column_break_answers_1",
+  "answers_unable",
+  "column_break_answers_2",
+  "answers_blank",
+  "section_check",
+  "review_status",
+  "column_break_check",
+  "review_note",
+  "unable_to_capture",
   "section_assignment",
   "partner_organization",
   "organization_name",
@@ -244,24 +252,69 @@
    "label": "General Remarks"
   },
   {
-   "fieldname": "column_break_closing",
+   "fieldname": "section_answers",
+   "fieldtype": "Section Break",
+   "label": "Answers"
+  },
+  {
+   "description": "This household's questions and those of its person records, counted by the app. Blank means not asked yet: ask it on the next visit, or mark it Unable to capture.",
+   "fieldname": "answers_filled",
+   "fieldtype": "Int",
+   "label": "Answers filled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_answers_1",
    "fieldtype": "Column Break"
   },
   {
-   "description": "The CO sets Partially Completed or Completed before moving to the next house. Completed is allowed only when the person records equal the number of members, every adult's consent is recorded (or Pending), and every mandatory answer is filled. The AC sets Revision Needed or Validated.",
-   "fieldname": "validation_status",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Status",
-   "options": "Validation Status"
+   "fieldname": "answers_unable",
+   "fieldtype": "Int",
+   "label": "Unable to capture",
+   "read_only": 1
   },
   {
-   "depends_on": "eval:doc.validation_status==\"Revision Needed\"",
-   "description": "Say what to correct.",
-   "fieldname": "validation_comments",
+   "fieldname": "column_break_answers_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "answers_blank",
+   "fieldtype": "Int",
+   "label": "Not asked yet (blank)",
+   "read_only": 1
+  },
+  {
+   "description": "The AC does not check every household: the app picks about 5 in 100 for a recheck when the street is ready for sign-off. The AC can also send any household back for correction.",
+   "fieldname": "section_check",
+   "fieldtype": "Section Break",
+   "label": "Check by the AC"
+  },
+  {
+   "description": "To recheck: picked by the app. Checked or Sent back: set by the AC. Corrected: set by the app when the CO saves a household that was sent back.",
+   "fieldname": "review_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "AC check",
+   "options": "\nTo recheck\nChecked\nSent back\nCorrected"
+  },
+  {
+   "fieldname": "column_break_check",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.review_status==\"Sent back\" || doc.review_status==\"Corrected\"",
+   "description": "Written by the AC.",
+   "fieldname": "review_note",
    "fieldtype": "Small Text",
-   "label": "Validation comments",
-   "mandatory_depends_on": "eval:doc.validation_status==\"Revision Needed\""
+   "label": "What to correct",
+   "mandatory_depends_on": "eval:doc.review_status==\"Sent back\""
+  },
+  {
+   "fieldname": "unable_to_capture",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Unable to capture",
+   "options": "revisit_at\ngeo_location\naddress\nmulti_storied\nfloor_number\nrespondent_name\nphone_number\nmember_count"
   },
   {
    "collapsible": 1,
@@ -308,11 +361,6 @@
   {
    "group": "Family",
    "link_doctype": "Urban Person",
-   "link_fieldname": "household"
-  },
-  {
-   "group": "Family",
-   "link_doctype": "Urban Consent",
    "link_fieldname": "household"
   }
  ],

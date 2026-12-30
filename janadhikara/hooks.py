@@ -365,7 +365,6 @@ doc_events = {
 		"on_trash": "janadhikara.entitlements.engine.profile_deleted",
 	},
 	"PTN Household Detail": {"on_update": "janadhikara.worklist.household_updated"},
-	"Urban Household": {"on_update": "janadhikara.worklist.household_updated"},
 	"Notification Log": {"after_insert": "janadhikara.push.notification_created"},
 	"Announcement": {"on_update": "janadhikara.announcements.announcement_saved"},
 	"ToDo": {

@@ -27,6 +27,14 @@
   "approved",
   "listing_status",
   "households_listed",
+  "section_signoff",
+  "ac_check",
+  "rechecks_open",
+  "column_break_signoff",
+  "recheck_picked_on",
+  "signed_off_by",
+  "signed_off_on",
+  "unable_to_capture",
   "section_assignment",
   "partner_organization",
   "organization_name",
@@ -153,13 +161,13 @@
    "label": "Approved"
   },
   {
-   "default": "Yet to start",
-   "description": "Kept current by the CO and the AC.",
+   "description": "Worked out by the app from the households and the AC's sign-off.",
    "fieldname": "listing_status",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Line-listing status",
-   "options": "\nYet to start\nIn Progress\nCompleted by CO\nHHs pending to be enrolled\nValidated by AC\n2nd round in progress\n2nd round completed"
+   "options": "\nNot started\nListing in progress\nRecheck in progress\nSigned off",
+   "read_only": 1
   },
   {
    "description": "Counted by the app.",
@@ -167,6 +175,59 @@
    "fieldtype": "Int",
    "label": "Households listed",
    "read_only": 1
+  },
+  {
+   "description": "The AC does not check every household. When the CO has listed the whole street, the AC picks Pick houses to recheck: the app chooses about 5 in 100 houses (at least one) and puts them in the AC's work list. Once each of them is marked Checked, the AC signs the street off.",
+   "fieldname": "section_signoff",
+   "fieldtype": "Section Break",
+   "label": "AC sign-off"
+  },
+  {
+   "description": "Only the street's AC (or the MIS Coordinator) can set this.",
+   "fieldname": "ac_check",
+   "fieldtype": "Select",
+   "label": "AC sign-off",
+   "options": "\nPick houses to recheck\nSigned off"
+  },
+  {
+   "depends_on": "eval:doc.recheck_picked_on",
+   "fieldname": "rechecks_open",
+   "fieldtype": "Int",
+   "label": "Houses still to recheck",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_signoff",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.recheck_picked_on",
+   "fieldname": "recheck_picked_on",
+   "fieldtype": "Datetime",
+   "label": "Houses picked for recheck on",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.signed_off_by",
+   "fieldname": "signed_off_by",
+   "fieldtype": "Link",
+   "label": "Signed off by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.signed_off_by",
+   "fieldname": "signed_off_on",
+   "fieldtype": "Datetime",
+   "label": "Signed off on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unable_to_capture",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Unable to capture",
+   "options": "start_point\nend_point\nstreet_line"
   },
   {
    "collapsible": 1,
