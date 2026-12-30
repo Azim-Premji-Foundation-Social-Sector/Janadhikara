@@ -48,6 +48,7 @@ ITEM_DESCRIPTIONS = {
 	"Urban Person": "Each member of a family",
 	"Urban Consent": "Each adult's consent",
 	"Urban Land Owner": "This city's land owners",
+	"City": "The cities, each with its clusters",
 }
 
 # Sidebar icon per doctype (Lucide names)
@@ -69,6 +70,7 @@ ITEM_ICONS = {
 	"Validation Status": "badge-check",
 	"Cooking Fuel": "flame",
 	"Cluster": "network",
+	"City": "building-2",
 	"Question Bank": "list-checks",
 	"AI Guide Instruction": "book-open",
 	"Entitlement Scheme": "gift",

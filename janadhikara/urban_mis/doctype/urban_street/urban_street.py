@@ -10,7 +10,7 @@ from frappe.utils import now_datetime
 
 from janadhikara.naming import autoname_with_code
 from janadhikara.urban_mis.doctype.urban_settlement.urban_settlement import refresh_counts
-from janadhikara.urban_mis.record import UrbanRecord, is_office_user
+from janadhikara.urban_mis.record import UrbanRecord, check_staff, is_office_user
 
 # What has to be filled before a street is approved for listing.
 NEEDED_FOR_APPROVAL = (
@@ -19,7 +19,7 @@ NEEDED_FOR_APPROVAL = (
 	"end_point",
 	"street_line",
 	"area_coordinator",
-	"community_organiser",
+	"community_organiser_staff",
 )
 # What a CO or AC in the field may change on a street: its line (walked or drawn), what could not be captured, and (the
 # AC only) the sign-off. The rest is set by the office.
@@ -46,6 +46,15 @@ class UrbanStreet(UrbanRecord):
 		super().validate()
 		if not self.is_new() and not is_office_user():
 			self.only_field_staff_fields_changed()
+		if self.community_organiser_staff:
+			self.community_organiser = check_staff(
+				self.community_organiser_staff,
+				"Community Organiser",
+				_("CO allotted"),
+				partner=self.partner_organization,
+			)
+		else:
+			self.community_organiser = None
 		if self.street_line and (self.is_new() or self.has_value_changed("street_line")):
 			self.line_recorded_by, self.line_recorded_on = frappe.session.user, now_datetime()
 		elif not self.street_line:

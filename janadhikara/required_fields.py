@@ -65,7 +65,7 @@ REQUIRED = {
 	"PTN Weekly Visit Update": ["record_date"],
 	"PTN Mental Health Assessment": ["record_date"],
 	"Urban Land Owner": ["owner_name"],
-	"Urban Settlement": ["settlement_name", "cluster", "record_date"],
+	"Urban Settlement": ["settlement_name", "cluster", "partner_organization", "record_date"],
 	"Urban Street": ["settlement", "street_name"],
 	"Urban Household": ["street", "household_status", "address", "record_date"],
 	"Urban Person": ["household", "member_name", "gender", "has_difficulty"],

@@ -1,4 +1,5 @@
-"""after_migrate: the Urban MIS Home card and a starting list of land owners, each made once per site.
+"""after_migrate: the Urban MIS Home card, a starting list of land owners and the site's own city, each made once
+per site.
 
 The card is created switched off: a site turns it on (App Module Group "Urban MIS" > Enabled) when it wants to try
 the forms, and can limit it to some roles there. Once made, the card and the list belong to the site's admins: a
@@ -14,6 +15,7 @@ ITEMS = [
 	("Urban Household", "Household", "urban-household"),
 	("Urban Person", "Person", "urban-person"),
 	("Urban Land Owner", "Land Owners", "urban-land-owner"),
+	("City", "Cities", "city"),
 ]
 # A sample to start from: each city replaces it with its own departments and boards.
 LAND_OWNERS = [
@@ -56,6 +58,10 @@ def ensure_urban_mis():
 			group.items = kept
 			group.save(ignore_permissions=True)
 		done.add("consent_parked")
+	if "city_master" not in done and frappe.db.table_exists("City"):
+		_make_site_city()
+		_add_to_card("City")
+		done.add("city_master")
 	frappe.db.set_default(DONE_KEY, frappe.as_json(sorted(done)))
 
 
@@ -97,3 +103,41 @@ def _make_group():
 		frappe.db.set_value(
 			"App Module Group", "Help & Support", "sort_order", last + 2, update_modified=False
 		)
+
+
+def _make_site_city():
+	"""The site's own city (App Setting > City Name) as the first City record, so clusters can pick it."""
+	from janadhikara.city_directory import get_city
+
+	name = (
+		frappe.db.get_single_value("App Setting", "city_name")
+		if frappe.db.exists("DocType", "App Setting")
+		else None
+	)
+	if name and not frappe.db.exists("City", name):
+		frappe.get_doc(
+			{"doctype": "City", "city_name": name, "state": (get_city(name) or {}).get("state"), "enabled": 1}
+		).insert(ignore_permissions=True)
+
+
+def _add_to_card(doctype):
+	"""Add one of ITEMS to a card made before it was in the list."""
+	if not frappe.db.exists("App Module Group", GROUP):
+		return
+	from janadhikara.menu import ITEM_ICONS
+
+	group = frappe.get_doc("App Module Group", GROUP)
+	if any(item.doctype_name == doctype for item in group.items):
+		return
+	_doctype, label, route = next(item for item in ITEMS if item[0] == doctype)
+	group.append(
+		"items",
+		{
+			"item_type": "DocType",
+			"doctype_name": doctype,
+			"label": label,
+			"route": route,
+			"icon": ITEM_ICONS.get(doctype),
+		},
+	)
+	group.save(ignore_permissions=True)

@@ -22,6 +22,7 @@
   "line_recorded_on",
   "section_work",
   "area_coordinator",
+  "community_organiser_staff",
   "community_organiser",
   "column_break_work",
   "approved",
@@ -143,12 +144,22 @@
    "read_only": 1
   },
   {
-   "description": "Pick from the staff register. Update it when a street is reassigned, because all CO-wise reports use it.",
+   "description": "Pick from the staff register: the Community Organisers of the settlement's partner. Update it when a street is reassigned, because all CO-wise reports use it.",
+   "fieldname": "community_organiser_staff",
+   "fieldtype": "Link",
+   "label": "CO allotted",
+   "link_filters": "[[\"Employee\", \"post\", \"=\", \"Community Organiser\"], [\"Employee\", \"status\", \"=\", \"Active\"], [\"Employee\", \"parent\", \"=\", \"eval:doc.partner_organization\"]]",
+   "options": "Employee"
+  },
+  {
+   "description": "Filled from the staff register.",
+   "fetch_from": "community_organiser_staff.user",
    "fieldname": "community_organiser",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "CO allotted",
-   "options": "User"
+   "label": "CO's login",
+   "options": "User",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_work",

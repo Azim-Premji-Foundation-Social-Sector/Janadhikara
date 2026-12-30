@@ -5,6 +5,7 @@ its own records."""
 import json
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 
 from janadhikara.security import enforce_own_partner
@@ -118,6 +119,31 @@ class UrbanRecord(Document):
 			self.organization_name = frappe.db.get_value(
 				"Partner Details", self.partner_organization, "organization_name"
 			)
+
+
+def check_staff(row, post, label, city=None, partner=None):
+	"""A person picked from the staff register must hold the post, be active, and work for the partner (or in the
+	city) the record belongs to. Returns the staff member's login."""
+	staff = frappe.db.get_value(
+		"Employee", row, ["worker_name", "post", "status", "parent", "user"], as_dict=True
+	)
+	if not staff:
+		frappe.throw(_("{0}: pick a person from the staff register.").format(label))
+	name = staff.worker_name or row
+	if staff.post != post:
+		frappe.throw(_("{0}: {1}'s post in the staff register is not {2}.").format(label, name, post))
+	if (staff.status or "Active") != "Active":
+		frappe.throw(_("{0}: {1} is no longer active in the staff register.").format(label, name))
+	if partner and staff.parent != partner:
+		frappe.throw(_("{0}: {1} is not on the staff of this settlement's partner.").format(label, name))
+	staff_city = frappe.db.get_value("Partner Details", staff.parent, "city")
+	if city and staff_city and staff_city != city:
+		frappe.throw(_("{0}: {1} works in {2}, not {3}.").format(label, name, staff_city, city))
+	if not staff.user:
+		frappe.throw(
+			_("{0}: {1} has no login yet. Add their email in the staff register first.").format(label, name)
+		)
+	return staff.user
 
 
 def point_of(geojson):

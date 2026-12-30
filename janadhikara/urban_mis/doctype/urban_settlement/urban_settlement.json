@@ -10,6 +10,8 @@
   "tab_about",
   "settlement_name",
   "cluster",
+  "city",
+  "partner_organization",
   "settlement_code",
   "column_break_about",
   "settlement_type",
@@ -32,6 +34,7 @@
   "boundary",
   "atlas",
   "tab_listing",
+  "area_coordinator_staff",
   "area_coordinator",
   "listing_status",
   "column_break_listing",
@@ -46,7 +49,6 @@
   "answers_blank",
   "unable_to_capture",
   "section_assignment",
-  "partner_organization",
   "organization_name",
   "column_break_assignment",
   "record_date"
@@ -71,6 +73,25 @@
    "in_list_view": 1,
    "label": "Cluster",
    "options": "Cluster"
+  },
+  {
+   "description": "Filled from the cluster.",
+   "fetch_from": "cluster.city",
+   "fieldname": "city",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "City",
+   "options": "City",
+   "read_only": 1
+  },
+  {
+   "description": "The partner working in this settlement: pick from the partners of the settlement's city. Its streets, households and people take it from here, and the partner's staff see only their own settlements.",
+   "fieldname": "partner_organization",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Partner Organization",
+   "link_filters": "[[\"Partner Details\", \"city\", \"=\", \"eval:doc.city\"], [\"Partner Details\", \"status\", \"=\", \"Active\"]]",
+   "options": "Partner Details"
   },
   {
    "description": "Given by the app.",
@@ -211,11 +232,21 @@
    "label": "Listing work"
   },
   {
-   "description": "Pick from the staff register. If the person is missing, their staff record has not been created: ask the MIS Coordinator.",
-   "fieldname": "area_coordinator",
+   "description": "Pick from the staff register: the people whose post is Area Coordinator. If the person is missing, their staff record has not been made yet: ask the MIS Coordinator.",
+   "fieldname": "area_coordinator_staff",
    "fieldtype": "Link",
    "label": "Area Coordinator allotted",
-   "options": "User"
+   "link_filters": "[[\"Employee\", \"post\", \"=\", \"Area Coordinator\"], [\"Employee\", \"status\", \"=\", \"Active\"]]",
+   "options": "Employee"
+  },
+  {
+   "description": "Filled from the staff register. The AC's work list goes to this login.",
+   "fetch_from": "area_coordinator_staff.user",
+   "fieldname": "area_coordinator",
+   "fieldtype": "Link",
+   "label": "AC's login",
+   "options": "User",
+   "read_only": 1
   },
   {
    "description": "Worked out by the app from the streets and households: nobody picks it.",
@@ -295,13 +326,6 @@
    "fieldname": "section_assignment",
    "fieldtype": "Section Break",
    "label": "Assignment"
-  },
-  {
-   "description": "Filled in by the app.",
-   "fieldname": "partner_organization",
-   "fieldtype": "Link",
-   "label": "Partner Organization",
-   "options": "Partner Details"
   },
   {
    "fetch_from": "partner_organization.organization_name",
