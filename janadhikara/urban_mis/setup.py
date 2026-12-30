@@ -41,7 +41,6 @@ def ensure_urban_mis():
 				)
 		done.add("land_owners")
 	frappe.db.set_default(DONE_KEY, frappe.as_json(sorted(done)))
-	frappe.db.commit()
 
 
 def _make_group():
