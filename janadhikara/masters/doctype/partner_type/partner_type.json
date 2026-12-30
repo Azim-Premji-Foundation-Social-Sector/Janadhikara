@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "autoname": "field:partner_type_name",
+ "creation": "2026-12-31 12:00:00.000000",
+ "description": "The part a partner plays in the programme: implementing, technical or specialist.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "partner_type_name",
+  "enabled",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "partner_type_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Type of partner",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "What this partner does"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Masters",
+ "name": "Partner Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "ORW"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "partner_type_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "partner_type_name",
+ "track_changes": 1
+}

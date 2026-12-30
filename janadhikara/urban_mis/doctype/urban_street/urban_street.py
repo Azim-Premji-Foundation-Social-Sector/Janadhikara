@@ -28,6 +28,11 @@ RECHECK_SHARE = 0.05  # about 5 in 100 households are rechecked before the AC si
 OPEN_REVIEW = ("To recheck", "Sent back", "Corrected")
 
 
+def is_cluster_mis(cluster):
+	"""The cluster's MIS Coordinator: sets up and approves its streets, as the office does."""
+	return bool(cluster) and frappe.db.get_value("Cluster", cluster, "mis_coordinator") == frappe.session.user
+
+
 def is_street_ac(street):
 	"""The street's AC, or the office."""
 	if is_office_user():
@@ -44,7 +49,7 @@ class UrbanStreet(UrbanRecord):
 
 	def validate(self):
 		super().validate()
-		if not self.is_new() and not is_office_user():
+		if not self.is_new() and not (is_office_user() or is_cluster_mis(self.cluster)):
 			self.only_field_staff_fields_changed()
 		if self.community_organiser_staff:
 			self.community_organiser = check_staff(
@@ -123,7 +128,7 @@ class UrbanStreet(UrbanRecord):
 				)
 
 	def check_approval(self):
-		if not is_office_user():
+		if not (is_office_user() or is_cluster_mis(self.cluster)):
 			frappe.throw(_("Only the MIS Coordinator can approve a street."))
 		missing = [_(self.meta.get_label(f)) for f in NEEDED_FOR_APPROVAL if not self.get(f)]
 		if missing:
@@ -133,6 +138,14 @@ class UrbanStreet(UrbanRecord):
 			)
 
 	def on_update(self):
+		if (
+			self.is_new()
+			or self.has_value_changed("community_organiser_staff")
+			or self.has_value_changed("street_name")
+		):
+			from janadhikara.urban_mis.staff import rebuild_staff_register
+
+			rebuild_staff_register()
 		refresh_counts(self.settlement)
 		before = self.get_doc_before_save()
 		if before and before.settlement != self.settlement:
@@ -140,6 +153,9 @@ class UrbanStreet(UrbanRecord):
 
 	def after_delete(self):
 		refresh_counts(self.settlement)
+		from janadhikara.urban_mis.staff import rebuild_staff_register
+
+		rebuild_staff_register()
 
 
 def street_status(households, ac_check, picked_on):

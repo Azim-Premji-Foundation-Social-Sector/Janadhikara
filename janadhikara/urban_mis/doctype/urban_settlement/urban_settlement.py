@@ -16,6 +16,8 @@ class UrbanSettlement(UrbanRecord):
 		super().validate()
 		set_point(self)
 		self.check_city_and_partner()
+		if self.is_new() and not self.area_coordinator_staff and self.cluster:
+			self.area_coordinator_staff = frappe.db.get_value("Cluster", self.cluster, "default_ac_staff")
 		if self.area_coordinator_staff:
 			self.area_coordinator = check_staff(
 				self.area_coordinator_staff,
@@ -41,13 +43,38 @@ class UrbanSettlement(UrbanRecord):
 					).format(self.cluster)
 				)
 		if self.partner_organization:
-			partner_city = frappe.db.get_value("Partner Details", self.partner_organization, "city")
+			partner_city, kind = frappe.db.get_value(
+				"Partner Details", self.partner_organization, ["city", "partner_type"]
+			)
+			if kind != "Implementing partner":
+				frappe.throw(
+					_(
+						"{0} is not an implementing partner. A settlement's partner is the one doing the work on the ground."
+					).format(self.organization_name or self.partner_organization)
+				)
 			if partner_city and partner_city != self.city:
 				frappe.throw(
 					_("{0} works in {1}, but this settlement is in {2}.").format(
 						self.organization_name or self.partner_organization, partner_city, self.city
 					)
 				)
+
+	def on_update(self):
+		if (
+			self.is_new()
+			or self.has_value_changed("area_coordinator_staff")
+			or self.has_value_changed("settlement_name")
+		):
+			rebuild_staff_register()
+
+	def after_delete(self):
+		rebuild_staff_register()
+
+
+def rebuild_staff_register():
+	from janadhikara.urban_mis.staff import rebuild_staff_register as rebuild
+
+	rebuild()
 
 
 def refresh_counts(settlement):

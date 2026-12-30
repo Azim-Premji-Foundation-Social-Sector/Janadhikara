@@ -36,6 +36,8 @@
   "tab_listing",
   "area_coordinator_staff",
   "area_coordinator",
+  "mis_coordinator",
+  "programme_manager",
   "listing_status",
   "column_break_listing",
   "streets_count",
@@ -85,12 +87,12 @@
    "read_only": 1
   },
   {
-   "description": "The partner working in this settlement: pick from the partners of the settlement's city. Its streets, households and people take it from here, and the partner's staff see only their own settlements.",
+   "description": "The implementing partner working in this settlement: pick from the implementing partners of the settlement's city. Its streets, households and people take it from here, and the partner's staff see only their own settlements.",
    "fieldname": "partner_organization",
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Partner Organization",
-   "link_filters": "[[\"Partner Details\", \"city\", \"=\", \"eval:doc.city\"], [\"Partner Details\", \"status\", \"=\", \"Active\"]]",
+   "link_filters": "[[\"Partner Details\", \"city\", \"=\", \"eval:doc.city\"], [\"Partner Details\", \"partner_type\", \"=\", \"Implementing partner\"], [\"Partner Details\", \"status\", \"=\", \"Active\"]]",
    "options": "Partner Details"
   },
   {
@@ -232,7 +234,7 @@
    "label": "Listing work"
   },
   {
-   "description": "Pick from the staff register: the people whose post is Area Coordinator. If the person is missing, their staff record has not been made yet: ask the MIS Coordinator.",
+   "description": "Starts with the cluster's default AC; change it if another AC is allotted. Pick from the staff register: the people whose post is Area Coordinator. If the person is missing, their staff record has not been made yet: ask the MIS Coordinator.",
    "fieldname": "area_coordinator_staff",
    "fieldtype": "Link",
    "label": "Area Coordinator allotted",
@@ -245,6 +247,24 @@
    "fieldname": "area_coordinator",
    "fieldtype": "Link",
    "label": "AC's login",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Filled from the cluster. Approves this settlement's streets.",
+   "fetch_from": "cluster.mis_coordinator",
+   "fieldname": "mis_coordinator",
+   "fieldtype": "Link",
+   "label": "MIS Coordinator",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Filled from the partner.",
+   "fetch_from": "partner_organization.programme_manager",
+   "fieldname": "programme_manager",
+   "fieldtype": "Link",
+   "label": "Programme Manager",
    "options": "User",
    "read_only": 1
   },

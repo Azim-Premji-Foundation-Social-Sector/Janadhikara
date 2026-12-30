@@ -16,6 +16,22 @@ ITEMS = [
 	("Urban Person", "Person", "urban-person"),
 	("Urban Land Owner", "Land Owners", "urban-land-owner"),
 	("City", "Cities", "city"),
+	("Cluster", "Clusters", "cluster"),
+	("Partner Details", "Partners", "partner-details"),
+	("Partner Type", "Type of partner", "partner-type"),
+	("Urban Staff Register", "Staff register", "urban-staff-register"),
+]
+# Who a partner is in the programme (Partner Details > Type of partner). Settlements take Implementing partners only.
+PARTNER_TYPES = [
+	("Implementing partner", "Does all the work on the ground: listing and the modules in its settlements."),
+	(
+		"Technical partner",
+		"Capacity building and module development only. Does not work in the settlements itself.",
+	),
+	(
+		"Specialist partner",
+		"Gives a specific service (for example disability) in clusters where an implementing partner already works. Listed on those clusters; can see the listing there, not change it.",
+	),
 ]
 # A sample to start from: each city replaces it with its own departments and boards.
 LAND_OWNERS = [
@@ -28,6 +44,7 @@ LAND_OWNERS = [
 	"Any other",
 	"Not known",
 ]
+DESCRIPTION = "Line listing: settlements, streets, households and people, and who works where."
 # Consent is parked until the consent arrangement moves (Mathew, 30 Dec 2026): the record stays, off the card.
 PARKED = ("Urban Consent",)
 
@@ -51,17 +68,32 @@ def ensure_urban_mis():
 				ignore_permissions=True
 			)
 		done.add("land_owner_not_known")
-	if "consent_parked" not in done and frappe.db.exists("App Module Group", GROUP):
+	if "consent_parked_v2" not in done and frappe.db.exists("App Module Group", GROUP):
 		group = frappe.get_doc("App Module Group", GROUP)
 		kept = [item for item in group.items if item.doctype_name not in PARKED]
 		if len(kept) != len(group.items):
 			group.items = kept
-			group.save(ignore_permissions=True)
-		done.add("consent_parked")
+		group.description = DESCRIPTION
+		group.save(ignore_permissions=True)
+		done.add("consent_parked_v2")
 	if "city_master" not in done and frappe.db.table_exists("City"):
 		_make_site_city()
 		_add_to_card("City")
 		done.add("city_master")
+	if "who_works_where" not in done and frappe.db.table_exists("Partner Type"):
+		for name, description in PARTNER_TYPES:
+			if not frappe.db.exists("Partner Type", name):
+				frappe.get_doc(
+					{
+						"doctype": "Partner Type",
+						"partner_type_name": name,
+						"description": description,
+						"enabled": 1,
+					}
+				).insert(ignore_permissions=True)
+		for doctype in ("Cluster", "Partner Details", "Partner Type", "Urban Staff Register"):
+			_add_to_card(doctype)
+		done.add("who_works_where")
 	frappe.db.set_default(DONE_KEY, frappe.as_json(sorted(done)))
 
 
@@ -84,7 +116,7 @@ def _make_group():
 			"icon": "list-ordered",
 			"color": "Purple",
 			"use_sidebar": 0,
-			"description": "Line listing: settlements, streets, households and people.",
+			"description": DESCRIPTION,
 			"sort_order": last + 1,
 			"items": [
 				{

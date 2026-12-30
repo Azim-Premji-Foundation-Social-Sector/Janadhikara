@@ -49,6 +49,8 @@ ITEM_DESCRIPTIONS = {
 	"Urban Consent": "Each adult's consent",
 	"Urban Land Owner": "This city's land owners",
 	"City": "The cities, each with its clusters",
+	"Partner Type": "Implementing, technical, specialist",
+	"Urban Staff Register": "Everyone on the partners' staff, and where they work",
 }
 
 # Sidebar icon per doctype (Lucide names)
@@ -70,7 +72,9 @@ ITEM_ICONS = {
 	"Validation Status": "badge-check",
 	"Cooking Fuel": "flame",
 	"Cluster": "network",
-	"City": "building-2",
+	"City": "map",
+	"Partner Type": "tags",
+	"Urban Staff Register": "id-card",
 	"Question Bank": "list-checks",
 	"AI Guide Instruction": "book-open",
 	"Entitlement Scheme": "gift",

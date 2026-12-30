@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "autoname": "field:staff",
+ "creation": "2026-12-31 12:00:00.000000",
+ "description": "Everyone on the partners' staff, with their post and what they are assigned to. Kept up to date by the app: add or change a person in their partner's record (Staff tab), and assign them on the cluster, settlement or street.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "staff",
+  "worker_name",
+  "post",
+  "status",
+  "login",
+  "mobile_number",
+  "column_break_staff",
+  "partner_organization",
+  "organization_name",
+  "partner_type",
+  "city",
+  "section_assigned",
+  "assigned_to",
+  "column_break_assigned",
+  "settlements_count",
+  "streets_count"
+ ],
+ "fields": [
+  {
+   "fieldname": "staff",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Staff row",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "worker_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "post",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Post",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "login",
+   "fieldtype": "Link",
+   "label": "Login",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mobile_number",
+   "fieldtype": "Data",
+   "label": "Mobile number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_staff",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "partner_organization",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Partner",
+   "options": "Partner Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "organization_name",
+   "fieldtype": "Data",
+   "label": "Partner name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "partner_type",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Type of partner",
+   "options": "Partner Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "City",
+   "options": "City",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_assigned",
+   "fieldtype": "Section Break",
+   "label": "Assigned to"
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Assigned to",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_assigned",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "settlements_count",
+   "fieldtype": "Int",
+   "label": "Settlements as AC",
+   "read_only": 1
+  },
+  {
+   "fieldname": "streets_count",
+   "fieldtype": "Int",
+   "label": "Streets as CO",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Urban MIS",
+ "name": "Urban Staff Register",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  },
+  {
+   "read": 1,
+   "role": "ORW"
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "worker_name,post,organization_name",
+ "show_title_field_in_link": 1,
+ "sort_field": "worker_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "worker_name"
+}

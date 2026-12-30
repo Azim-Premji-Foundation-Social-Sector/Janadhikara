@@ -32,6 +32,8 @@ class UrbanHousehold(UrbanRecord):
 		if self.is_new():
 			self.check_street_approved()
 		super().validate()
+		if not self.assigned_worker and self.street:  # the street's CO, else whoever is listing it
+			self.assigned_worker = frappe.db.get_value("Urban Street", self.street, "community_organiser")
 		if not self.assigned_worker and frappe.session.user != "Guest":
 			self.assigned_worker = frappe.session.user
 		set_point(self)
