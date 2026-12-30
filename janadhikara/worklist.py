@@ -19,7 +19,7 @@ except ImportError:
 	from frappe.desk.form.assign_to import add as _add
 from frappe.utils import add_days, nowdate
 
-HOUSEHOLD_DOCTYPES = ("Household Profile", "HYD Household Profile", "PTN Household Detail")
+HOUSEHOLD_DOCTYPES = ("Household Profile", "HYD Household Profile", "PTN Household Detail", "Urban Household")
 STALE_DAYS = 7
 OPEN_STATUSES = ("Partially Completed",)
 DONE_STATUSES = ("Validated", "Completed")

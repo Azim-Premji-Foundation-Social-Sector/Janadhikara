@@ -42,6 +42,12 @@ ITEM_DESCRIPTIONS = {
 	"Sync Data": "Upload or download data",
 	"Help": "How every page works",
 	"Support": "Raise and follow requests",
+	"Urban Settlement": "Settlements to be listed",
+	"Urban Street": "Streets, their order and CO",
+	"Urban Household": "One record per family",
+	"Urban Person": "Each member of a family",
+	"Urban Consent": "Each adult's consent",
+	"Urban Land Owner": "This city's land owners",
 }
 
 # Sidebar icon per doctype (Lucide names)
@@ -68,6 +74,12 @@ ITEM_ICONS = {
 	"Entitlement Scheme": "gift",
 	"Entitlement Match": "badge-check",
 	"Entitlement Application": "file-check",
+	"Urban Settlement": "map-pin",
+	"Urban Street": "route",
+	"Urban Household": "house",
+	"Urban Person": "users",
+	"Urban Consent": "clipboard-check",
+	"Urban Land Owner": "landmark",
 }
 
 

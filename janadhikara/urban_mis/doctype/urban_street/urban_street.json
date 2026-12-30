@@ -1,0 +1,267 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "URB-ST-.####",
+ "creation": "2026-12-30 12:00:00.000000",
+ "description": "Urban MIS: one record per street of a settlement. Listing on a street starts only once it is approved.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_street",
+  "settlement",
+  "cluster",
+  "street_name",
+  "street_code",
+  "column_break_street",
+  "start_point",
+  "end_point",
+  "street_order",
+  "section_location",
+  "street_line",
+  "section_work",
+  "area_coordinator",
+  "community_organiser",
+  "column_break_work",
+  "approved",
+  "listing_status",
+  "households_listed",
+  "section_assignment",
+  "partner_organization",
+  "organization_name",
+  "column_break_assignment",
+  "record_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_street",
+   "fieldtype": "Section Break",
+   "label": "Street record"
+  },
+  {
+   "description": "Pick the settlement. Every street must have one.",
+   "fieldname": "settlement",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Settlement",
+   "options": "Urban Settlement"
+  },
+  {
+   "description": "Filled from the settlement.",
+   "fetch_from": "settlement.cluster",
+   "fieldname": "cluster",
+   "fieldtype": "Link",
+   "label": "Cluster",
+   "options": "Cluster",
+   "read_only": 1
+  },
+  {
+   "description": "Use the name residents use, and spell it the same way everywhere. A small side lane with only a few households is covered with the street it branches from: name it in the starting or ending point, and do not make a separate record.",
+   "fieldname": "street_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name of the Street"
+  },
+  {
+   "description": "Given by the app.",
+   "fieldname": "street_code",
+   "fieldtype": "Data",
+   "label": "Street code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_street",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "A landmark: \"from the temple corner\", \"from the main road junction\".",
+   "fieldname": "start_point",
+   "fieldtype": "Data",
+   "label": "Starting Point of the Street"
+  },
+  {
+   "description": "The same, at the other end.",
+   "fieldname": "end_point",
+   "fieldtype": "Data",
+   "label": "Ending Point of the Street"
+  },
+  {
+   "description": "A whole number. Agree the whole route first, then number the streets. A new street found later goes at the end of the numbering, never squeezed into the middle.",
+   "fieldname": "street_order",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Street Order"
+  },
+  {
+   "fieldname": "section_location",
+   "fieldtype": "Section Break",
+   "label": "Location"
+  },
+  {
+   "description": "Draw from the starting point to the ending point. Before approving a settlement's streets, look at all the lines together: overlapping lines mean two organisers will cover the same stretch, gaps mean nobody will.",
+   "fieldname": "street_line",
+   "fieldtype": "Geolocation",
+   "label": "Location"
+  },
+  {
+   "fieldname": "section_work",
+   "fieldtype": "Section Break",
+   "label": "Listing work"
+  },
+  {
+   "description": "Filled from the settlement.",
+   "fetch_from": "settlement.area_coordinator",
+   "fieldname": "area_coordinator",
+   "fieldtype": "Link",
+   "label": "AC allotted",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Pick from the staff register. Update it when a street is reassigned, because all CO-wise reports use it.",
+   "fieldname": "community_organiser",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "CO allotted",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_work",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Ticked by the MIS Coordinator only, and only once name, start point, end point, map line, AC and CO are all filled. Listing on a street does not begin before this tick.",
+   "fieldname": "approved",
+   "fieldtype": "Check",
+   "label": "Approved"
+  },
+  {
+   "default": "Yet to start",
+   "description": "Kept current by the CO and the AC.",
+   "fieldname": "listing_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Line-listing status",
+   "options": "\nYet to start\nIn Progress\nCompleted by CO\nHHs pending to be enrolled\nValidated by AC\n2nd round in progress\n2nd round completed"
+  },
+  {
+   "description": "Counted by the app.",
+   "fieldname": "households_listed",
+   "fieldtype": "Int",
+   "label": "Households listed",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_assignment",
+   "fieldtype": "Section Break",
+   "label": "Assignment"
+  },
+  {
+   "description": "Filled in by the app.",
+   "fetch_from": "settlement.partner_organization",
+   "fieldname": "partner_organization",
+   "fieldtype": "Link",
+   "label": "Partner Organization",
+   "options": "Partner Details",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "partner_organization.organization_name",
+   "fieldname": "organization_name",
+   "fieldtype": "Data",
+   "label": "Organization Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_assignment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "record_date",
+   "fieldtype": "Date",
+   "label": "Date"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "group": "Listing",
+   "link_doctype": "Urban Household",
+   "link_fieldname": "street"
+  }
+ ],
+ "modified": "2026-12-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Urban MIS",
+ "name": "Urban Street",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "ORW",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "street_name,settlement",
+ "show_title_field_in_link": 1,
+ "sort_field": "street_order",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "street_name",
+ "track_changes": 1
+}

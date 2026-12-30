@@ -1,4 +1,5 @@
 from janadhikara.patna import PATNA_RECORDS
+from janadhikara.urban_mis import URBAN_RECORDS
 
 app_name = "janadhikara"
 app_title = "Janadhikara"
@@ -55,6 +56,7 @@ permission_query_conditions = {
 	"HYD Individual Profile": "janadhikara.security.hyd_individual_conditions",
 	"Individual Profile": "janadhikara.security.individual_conditions",
 	**{doctype: "janadhikara.security.city_record_conditions" for doctype in PATNA_RECORDS},
+	**{doctype: "janadhikara.security.city_record_conditions" for doctype in URBAN_RECORDS},
 }
 has_permission = {
 	"Support Ticket": "janadhikara.helpdesk.ticket_has_permission",
@@ -68,6 +70,7 @@ has_permission = {
 	"HYD Individual Profile": "janadhikara.security.hyd_individual_has_permission",
 	"Individual Profile": "janadhikara.security.individual_has_permission",
 	**{doctype: "janadhikara.security.city_record_has_permission" for doctype in PATNA_RECORDS},
+	**{doctype: "janadhikara.security.city_record_has_permission" for doctype in URBAN_RECORDS},
 }
 
 # Includes in <head>
@@ -317,6 +320,7 @@ after_migrate = [
 	"janadhikara.todo_setup.ensure_todo_setup",
 	"janadhikara.translations.import_translations",
 	"janadhikara.city_pack.sync_city_packs",
+	"janadhikara.urban_mis.setup.ensure_urban_mis",
 ]
 doc_events = {
 	"Property Setter": {
@@ -361,6 +365,7 @@ doc_events = {
 		"on_trash": "janadhikara.entitlements.engine.profile_deleted",
 	},
 	"PTN Household Detail": {"on_update": "janadhikara.worklist.household_updated"},
+	"Urban Household": {"on_update": "janadhikara.worklist.household_updated"},
 	"Notification Log": {"after_insert": "janadhikara.push.notification_created"},
 	"Announcement": {"on_update": "janadhikara.announcements.announcement_saved"},
 	"ToDo": {

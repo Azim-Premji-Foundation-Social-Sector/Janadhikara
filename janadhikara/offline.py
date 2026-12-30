@@ -15,6 +15,7 @@ from frappe.utils import now_datetime
 MAX_ROWS = 5000
 from janadhikara.app_modules import APP_MODULES, active_modules
 from janadhikara.patna import PATNA_RECORDS
+from janadhikara.urban_mis import URBAN_RECORDS
 
 # Held back from the device whatever the permissions say.
 # Doctypes outside the app's own modules that still work offline (the Worklist is made of ToDos).
@@ -289,6 +290,7 @@ OWN_RECORD_DOCTYPES = (
 	"Individual Profile",
 	"ToDo",
 	*PATNA_RECORDS,
+	*URBAN_RECORDS,
 )
 FILE_FIELDTYPES = {"Attach", "Attach Image", "Signature", "Image"}
 SKIP_TABLES = {"Individual Document"}  # attachments: never put on a device

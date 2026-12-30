@@ -1,0 +1,393 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "URB-HH-.#####",
+ "creation": "2026-12-30 12:00:00.000000",
+ "description": "Urban MIS: one record for each family (a separate kitchen), opened from its street. Families living in the same house each get their own record.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_door",
+  "street",
+  "settlement",
+  "street_name",
+  "hhid",
+  "household_label",
+  "column_break_door",
+  "household_status",
+  "door_closed_count",
+  "door_closed_visits",
+  "availability",
+  "revisit_at",
+  "section_location",
+  "geo_location",
+  "latitude",
+  "longitude",
+  "column_break_location",
+  "address",
+  "multi_storied",
+  "floor_number",
+  "section_family",
+  "respondent_name",
+  "no_phone",
+  "phone_number",
+  "column_break_family",
+  "member_count",
+  "persons_count",
+  "section_closing",
+  "general_remarks",
+  "column_break_closing",
+  "validation_status",
+  "validation_comments",
+  "section_assignment",
+  "partner_organization",
+  "organization_name",
+  "column_break_assignment",
+  "assigned_worker",
+  "record_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_door",
+   "fieldtype": "Section Break",
+   "label": "At the door"
+  },
+  {
+   "description": "Open the street and add the household from there. If it is blank, go back and start from the street.",
+   "fieldname": "street",
+   "fieldtype": "Link",
+   "label": "Street",
+   "options": "Urban Street"
+  },
+  {
+   "fetch_from": "street.settlement",
+   "fieldname": "settlement",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Settlement",
+   "options": "Urban Settlement",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "street.street_name",
+   "fieldname": "street_name",
+   "fieldtype": "Data",
+   "label": "Street Name",
+   "read_only": 1
+  },
+  {
+   "description": "Given by the app.",
+   "fieldname": "hhid",
+   "fieldtype": "Data",
+   "label": "Household ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "household_label",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Household",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_door",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Occupied: people live here and someone is at home. Vacant house: nobody lives here at present; check it again in the second round. Door closed: somebody lives here but nobody answered; the app counts one visit per day, and after three visits made at times when neighbours say the family is home, the house is closed. Not used as a house: a shop, a store or a ruin. Moved out: only for later updates.",
+   "fieldname": "household_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Household status",
+   "options": "\nOccupied\nVacant house\nDoor closed\nNot used as a house\nMoved out"
+  },
+  {
+   "depends_on": "eval:doc.door_closed_count",
+   "description": "Counted by the app: one a day. After three, the house is closed.",
+   "fieldname": "door_closed_count",
+   "fieldtype": "Int",
+   "label": "Door closed visits",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.door_closed_count",
+   "fieldname": "door_closed_visits",
+   "fieldtype": "Table",
+   "label": "Door closed visits (dates)",
+   "options": "Urban Door Closed Visit",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.household_status==\"Occupied\"",
+   "description": "Give the notice and explain it first. Going ahead: an adult of the family has said yes. Revisit later: someone is home but cannot answer now. Refused to respond: do not take the name or phone number, and do not ask a neighbour. Unsafe to continue: leave, record this, and tell the AC the same day.",
+   "fieldname": "availability",
+   "fieldtype": "Select",
+   "label": "Availability for survey",
+   "mandatory_depends_on": "eval:doc.household_status==\"Occupied\"",
+   "options": "\nGoing ahead\nRevisit later\nRefused to respond\nUnsafe to continue"
+  },
+  {
+   "depends_on": "eval:doc.household_status==\"Occupied\" && doc.availability==\"Revisit later\"",
+   "description": "The date and time the family gives. It goes to the CO's work list.",
+   "fieldname": "revisit_at",
+   "fieldtype": "Datetime",
+   "label": "Day and time to come back",
+   "mandatory_depends_on": "eval:doc.household_status==\"Occupied\" && doc.availability==\"Revisit later\""
+  },
+  {
+   "fieldname": "section_location",
+   "fieldtype": "Section Break",
+   "label": "Location"
+  },
+  {
+   "description": "Stand at the door and press Use my location. Do not capture it later from somewhere else. Skip only where it was unsafe to stay.",
+   "fieldname": "geo_location",
+   "fieldtype": "Geolocation",
+   "label": "Capture the Location"
+  },
+  {
+   "depends_on": "eval:doc.latitude",
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude",
+   "precision": "6",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.latitude",
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude",
+   "precision": "6",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_location",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "House number, street and area, and a landmark. If the house is on a small side lane, name the lane. Filled from the pin: correct it. Families in the same house have the same address. If it was unsafe, fill it after leaving.",
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address & Landmark",
+   "options": "geo_address"
+  },
+  {
+   "description": "Asked whatever the status of the house.",
+   "fieldname": "multi_storied",
+   "fieldtype": "Select",
+   "label": "Is the house in a multi-storied building?",
+   "options": "\nNo\nYes"
+  },
+  {
+   "depends_on": "eval:doc.multi_storied==\"Yes\"",
+   "description": "Ground floor is 0. Needed for closed and vacant houses too, to find them again.",
+   "fieldname": "floor_number",
+   "fieldtype": "Int",
+   "label": "Floor number",
+   "mandatory_depends_on": "eval:doc.multi_storied==\"Yes\""
+  },
+  {
+   "depends_on": "eval:doc.availability==\"Going ahead\"",
+   "fieldname": "section_family",
+   "fieldtype": "Section Break",
+   "label": "Family"
+  },
+  {
+   "description": "An adult of the family. Full name with initials, not a nickname. It is copied to the first person record.",
+   "fieldname": "respondent_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Respondent Name",
+   "mandatory_depends_on": "eval:doc.availability==\"Going ahead\""
+  },
+  {
+   "fieldname": "no_phone",
+   "fieldtype": "Check",
+   "label": "No phone"
+  },
+  {
+   "depends_on": "eval:doc.availability==\"Going ahead\" && !doc.no_phone",
+   "description": "A 10-digit mobile number. If the family has no phone, tick No phone instead.",
+   "fieldname": "phone_number",
+   "fieldtype": "Data",
+   "label": "Phone Number of the respondent",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "column_break_family",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "It must match the number of person records. A family that has moved in and means to stay is listed at once. A visitor staying with the family counts only after six months.",
+   "fieldname": "member_count",
+   "fieldtype": "Int",
+   "label": "No. of members who are staying here",
+   "mandatory_depends_on": "eval:doc.availability==\"Going ahead\""
+  },
+  {
+   "description": "Counted by the app.",
+   "fieldname": "persons_count",
+   "fieldtype": "Int",
+   "label": "Person records",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_closing",
+   "fieldtype": "Section Break",
+   "label": "Closing, after the person records"
+  },
+  {
+   "description": "Needed for a vacant house (how long it has been empty and whether anyone is expected back), a refusal (the reason, if they gave one) or an unsafe visit. Write in a full sentence. Do not write health or gender details.",
+   "fieldname": "general_remarks",
+   "fieldtype": "Small Text",
+   "label": "General Remarks"
+  },
+  {
+   "fieldname": "column_break_closing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The CO sets Partially Completed or Completed before moving to the next house. Completed is allowed only when the person records equal the number of members, every adult's consent is recorded (or Pending), and every mandatory answer is filled. The AC sets Revision Needed or Validated.",
+   "fieldname": "validation_status",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Validation Status"
+  },
+  {
+   "depends_on": "eval:doc.validation_status==\"Revision Needed\"",
+   "description": "Say what to correct.",
+   "fieldname": "validation_comments",
+   "fieldtype": "Small Text",
+   "label": "Validation comments",
+   "mandatory_depends_on": "eval:doc.validation_status==\"Revision Needed\""
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_assignment",
+   "fieldtype": "Section Break",
+   "label": "Assignment"
+  },
+  {
+   "description": "Filled in by the app.",
+   "fetch_from": "street.partner_organization",
+   "fieldname": "partner_organization",
+   "fieldtype": "Link",
+   "label": "Partner Organization",
+   "options": "Partner Details",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "partner_organization.organization_name",
+   "fieldname": "organization_name",
+   "fieldtype": "Data",
+   "label": "Organization Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_assignment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The CO listing this household. Filled with the signed-in user when left empty.",
+   "fieldname": "assigned_worker",
+   "fieldtype": "Link",
+   "label": "CO",
+   "options": "User"
+  },
+  {
+   "default": "Today",
+   "fieldname": "record_date",
+   "fieldtype": "Date",
+   "label": "Date"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "group": "Family",
+   "link_doctype": "Urban Person",
+   "link_fieldname": "household"
+  },
+  {
+   "group": "Family",
+   "link_doctype": "Urban Consent",
+   "link_fieldname": "household"
+  }
+ ],
+ "modified": "2026-12-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Urban MIS",
+ "name": "Urban Household",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "ORW",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "hhid,respondent_name,address,street_name",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "household_label",
+ "track_changes": 1
+}

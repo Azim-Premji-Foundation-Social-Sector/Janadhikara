@@ -30,6 +30,7 @@ def add_security_headers(response=None, request=None):
 
 PROGRAMME_ROLES = {"System Manager", "Program Coordinator", "Program Manager"}
 from janadhikara.patna import PATNA_RECORDS
+from janadhikara.urban_mis import URBAN_RECORDS
 
 PARTNER_FIELD = {
 	"Household Profile": "partner_organization",
@@ -40,6 +41,7 @@ PARTNER_FIELD = {
 	"Individual Profile": "implementing_org",
 }
 PARTNER_FIELD.update({doctype: "partner_organization" for doctype in PATNA_RECORDS})
+PARTNER_FIELD.update({doctype: "partner_organization" for doctype in URBAN_RECORDS})
 
 
 def user_scope(user=None):

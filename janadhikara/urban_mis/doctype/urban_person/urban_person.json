@@ -1,0 +1,280 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "URB-P-.######",
+ "creation": "2026-12-30 12:00:00.000000",
+ "description": "Urban MIS: one record for each member of a household, starting with the respondent.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_household",
+  "household",
+  "settlement",
+  "column_break_household",
+  "street_name",
+  "respondent_name",
+  "section_person",
+  "member_name",
+  "is_respondent",
+  "date_of_birth",
+  "age",
+  "dob_approximate",
+  "column_break_person",
+  "gender",
+  "no_own_phone",
+  "contact_number",
+  "marital_status",
+  "has_difficulty",
+  "section_closing",
+  "general_remarks",
+  "section_assignment",
+  "partner_organization",
+  "organization_name",
+  "column_break_assignment",
+  "record_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_household",
+   "fieldtype": "Section Break",
+   "label": "Link to the household"
+  },
+  {
+   "description": "Filled from the household. If blank, start again from the household.",
+   "fieldname": "household",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Household ID",
+   "options": "Urban Household"
+  },
+  {
+   "fetch_from": "household.settlement",
+   "fieldname": "settlement",
+   "fieldtype": "Link",
+   "label": "Settlement",
+   "options": "Urban Settlement",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_household",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "household.street_name",
+   "fieldname": "street_name",
+   "fieldtype": "Data",
+   "label": "Street Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "household.respondent_name",
+   "fieldname": "respondent_name",
+   "fieldtype": "Data",
+   "label": "Respondent Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_person",
+   "fieldtype": "Section Break",
+   "label": "About the person"
+  },
+  {
+   "description": "Full name with initials, spelled as on their documents wherever possible. The first record is the respondent, already filled.",
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name of the Household member"
+  },
+  {
+   "fieldname": "is_respondent",
+   "fieldtype": "Check",
+   "label": "This is the respondent",
+   "read_only": 1
+  },
+  {
+   "description": "Pick the date from the calendar. If the family does not know it, leave it empty and enter the age in years below.",
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date of birth"
+  },
+  {
+   "description": "Worked out from the date of birth. If only the age is known, type it: the app sets an approximate date of birth, to be corrected later from a document.",
+   "fieldname": "age",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Age (years)"
+  },
+  {
+   "depends_on": "eval:doc.dob_approximate",
+   "fieldname": "dob_approximate",
+   "fieldtype": "Check",
+   "label": "Date of birth is approximate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_person",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "For a transgender person choose Other. Do not write details in the remarks.",
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Gender",
+   "options": "\nMale\nFemale\nOther\nPrefer not to say"
+  },
+  {
+   "depends_on": "eval:doc.age>=18",
+   "fieldname": "no_own_phone",
+   "fieldtype": "Check",
+   "label": "No own phone"
+  },
+  {
+   "depends_on": "eval:doc.age>=18 && !doc.no_own_phone",
+   "description": "A 10-digit mobile number. For the respondent it is already filled.",
+   "fieldname": "contact_number",
+   "fieldtype": "Data",
+   "label": "Contact number"
+  },
+  {
+   "depends_on": "eval:doc.age>=18",
+   "description": "Ask each adult this gently, not in front of visitors.",
+   "fieldname": "marital_status",
+   "fieldtype": "Select",
+   "label": "Marital Status",
+   "options": "\nNever Married\nMarried\nSeparated\nDivorced\nDeserted\nWidowed"
+  },
+  {
+   "description": "Count difficulty that remains even with glasses or a hearing aid. For a small child, compare with other children of the same age. Ask, do not judge or diagnose. A trained person confirms later.",
+   "fieldname": "has_difficulty",
+   "fieldtype": "Select",
+   "label": "Does this person have difficulty seeing, hearing, walking, speaking, learning or caring for themselves?",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "section_closing",
+   "fieldtype": "Section Break",
+   "label": "Closing"
+  },
+  {
+   "description": "Only what others need to know to follow up. No health or gender details.",
+   "fieldname": "general_remarks",
+   "fieldtype": "Small Text",
+   "label": "General Remarks"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_assignment",
+   "fieldtype": "Section Break",
+   "label": "Assignment"
+  },
+  {
+   "description": "Filled in by the app.",
+   "fetch_from": "household.partner_organization",
+   "fieldname": "partner_organization",
+   "fieldtype": "Link",
+   "label": "Partner Organization",
+   "options": "Partner Details",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "partner_organization.organization_name",
+   "fieldname": "organization_name",
+   "fieldtype": "Data",
+   "label": "Organization Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_assignment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "record_date",
+   "fieldtype": "Date",
+   "label": "Date"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "group": "Consent",
+   "link_doctype": "Urban Consent",
+   "link_fieldname": "person"
+  }
+ ],
+ "modified": "2026-12-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Urban MIS",
+ "name": "Urban Person",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "ORW",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "member_name,household,settlement",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "member_name",
+ "track_changes": 1
+}

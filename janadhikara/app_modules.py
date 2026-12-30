@@ -2,10 +2,11 @@
 
 Shared doctypes live in Masters, App Config and Engine. The original programme's doctypes (Settlement, Household
 Profile, Individual Profile and their child tables) live in Guwahati; they are used on every site, because other
-cities still share the household and individual forms. A city with doctypes of its own gets a module named after it
+cities still share the household and individual forms. Urban MIS (the line-listing forms) is on every site too,
+behind a Home card that each site switches on. A city with doctypes of its own gets a module named after it
 (janadhikara/hyderabad/doctype/...), listed in CITY_MODULES and used only on that city's site."""
 
-SHARED_MODULES = ("Masters", "App Config", "Engine", "Guwahati", "Entitlements")
+SHARED_MODULES = ("Masters", "App Config", "Engine", "Guwahati", "Entitlements", "Urban MIS")
 CITY_MODULES = ("Hyderabad", "Patna")
 APP_MODULES = SHARED_MODULES + CITY_MODULES
 
