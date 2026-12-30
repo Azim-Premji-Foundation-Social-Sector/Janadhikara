@@ -18,6 +18,8 @@
   "street_order",
   "section_location",
   "street_line",
+  "line_recorded_by",
+  "line_recorded_on",
   "section_work",
   "area_coordinator",
   "community_organiser",
@@ -97,10 +99,26 @@
    "label": "Location"
   },
   {
-   "description": "Draw from the starting point to the ending point. Before approving a settlement's streets, look at all the lines together: overlapping lines mean two organisers will cover the same stretch, gaps mean nobody will.",
+   "description": "Walk it: press Start walking at one end and Stop at the other. For a short side lane, press Start again where it branches and Stop at its end. Or draw the line from the starting point to the ending point. The settlement's boundary and its other streets show in grey: lines should neither overlap them nor leave gaps.",
    "fieldname": "street_line",
    "fieldtype": "Geolocation",
-   "label": "Location"
+   "label": "Location",
+   "options": "urban_street_line"
+  },
+  {
+   "depends_on": "eval:doc.line_recorded_by",
+   "fieldname": "line_recorded_by",
+   "fieldtype": "Link",
+   "label": "Line recorded by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.line_recorded_by",
+   "fieldname": "line_recorded_on",
+   "fieldtype": "Datetime",
+   "label": "Line recorded on",
+   "read_only": 1
   },
   {
    "fieldname": "section_work",

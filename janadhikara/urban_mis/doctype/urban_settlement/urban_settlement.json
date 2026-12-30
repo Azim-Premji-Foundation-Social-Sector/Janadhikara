@@ -185,10 +185,11 @@
    "label": "Boundary"
   },
   {
-   "description": "Trace the boundary with the polygon tool. Draw the boundary agreed with the partner, not a rough box.",
+   "description": "Trace the boundary with the polygon tool. Draw the boundary agreed with the partner, not a rough box. The settlement's streets show in blue (hover for the name): before approving streets, check here that they neither overlap nor leave gaps.",
    "fieldname": "boundary",
    "fieldtype": "Geolocation",
-   "label": "Boundary on the map (shape map)"
+   "label": "Boundary on the map (shape map)",
+   "options": "urban_settlement_boundary"
   },
   {
    "description": "Attach the prepared map document, when it is ready.",

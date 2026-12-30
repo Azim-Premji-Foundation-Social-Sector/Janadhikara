@@ -3,6 +3,7 @@
 
 import frappe
 from frappe import _
+from frappe.utils import now_datetime
 
 from janadhikara.naming import autoname_with_code
 from janadhikara.urban_mis.doctype.urban_settlement.urban_settlement import refresh_counts
@@ -17,8 +18,9 @@ NEEDED_FOR_APPROVAL = (
 	"area_coordinator",
 	"community_organiser",
 )
-# What a CO may change on a street (the rest is set by the office).
-CO_FIELDS = {"listing_status"}
+# What a CO or AC in the field may change on a street: its line (walked or drawn) and the listing status. The rest is
+# set by the office.
+FIELD_STAFF_FIELDS = {"listing_status", "street_line"}
 
 
 class UrbanStreet(UrbanRecord):
@@ -29,6 +31,10 @@ class UrbanStreet(UrbanRecord):
 		super().validate()
 		if not self.is_new() and not is_office_user():
 			self.only_listing_status_changed()
+		if self.street_line and (self.is_new() or self.has_value_changed("street_line")):
+			self.line_recorded_by, self.line_recorded_on = frappe.session.user, now_datetime()
+		elif not self.street_line:
+			self.line_recorded_by = self.line_recorded_on = None
 		if self.approved and (self.is_new() or self.has_value_changed("approved")):
 			self.check_approval()
 
@@ -38,7 +44,7 @@ class UrbanStreet(UrbanRecord):
 			return
 		for df in self.meta.fields:
 			if (
-				df.fieldname in CO_FIELDS
+				df.fieldname in FIELD_STAFF_FIELDS
 				or df.read_only
 				or df.fieldtype in ("Section Break", "Column Break", "Tab Break")
 			):
@@ -46,7 +52,7 @@ class UrbanStreet(UrbanRecord):
 			if (before.get(df.fieldname) or None) != (self.get(df.fieldname) or None):
 				frappe.throw(
 					_(
-						"On a street you can change only the line-listing status. Ask the MIS Coordinator for other changes."
+						"On a street you can change only its line on the map and the line-listing status. Ask the MIS Coordinator for other changes."
 					)
 				)
 

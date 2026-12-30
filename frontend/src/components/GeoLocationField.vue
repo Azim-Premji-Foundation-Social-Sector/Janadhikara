@@ -19,6 +19,27 @@
 			<div ref="mapEl" class="h-full w-full" />
 		</div>
 
+		<!-- Urban MIS street: record the line by walking it (and again for each short side lane). -->
+		<div v-if="streetMode" class="mt-2 flex flex-wrap items-center gap-2">
+			<Button v-if="!walking" variant="solid" @click="startWalk">
+				<template #prefix><FeatherIcon name="navigation" class="h-4 w-4" /></template>
+				{{ hasShapes ? "Walk a side lane" : "Start walking" }}
+			</Button>
+			<Button v-else variant="solid" theme="red" @click="stopWalk">
+				<template #prefix><FeatherIcon name="square" class="h-4 w-4" /></template>
+				Stop
+			</Button>
+			<span
+				v-if="walkStatus"
+				class="text-p-xs"
+				:class="{
+					'text-ink-gray-6': walkKind === 'ok',
+					'text-ink-amber-3': walkKind === 'weak',
+					'text-red-500': walkKind === 'error',
+				}"
+				>{{ walkStatus }}</span
+			>
+		</div>
 		<p v-if="locateError" class="mt-1.5 text-xs text-red-500">{{ locateError }}</p>
 		<p v-if="resolvingAddress" class="mt-1.5 text-p-xs text-ink-gray-5">
 			Looking up address...
@@ -34,7 +55,8 @@
 
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from "vue";
-import { FeatherIcon, Tooltip, Button } from "frappe-ui";
+import { FeatherIcon, Tooltip, Button, call } from "frappe-ui";
+import { createWalk } from "@/utils/streetWalk";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-draw/dist/leaflet.draw.css";
@@ -113,7 +135,22 @@ function patchGeoJSON() {
 const props = defineProps({
 	field: { type: Object, required: true },
 	modelValue: { default: null },
+	// the rest of the form, and its record name: the Urban MIS maps read the settlement from them
+	siblingValues: { type: Object, default: () => ({}) },
+	docname: { type: String, default: null },
 });
+
+// Urban MIS maps (named by the field's options): a street's line - lines only, walked or drawn - and a settlement's
+// boundary. Both show the settlement around them in grey: its boundary and its other streets.
+const streetMode = props.field.options === "urban_street_line";
+const boundaryMode = props.field.options === "urban_settlement_boundary";
+const walking = ref(false);
+const walkStatus = ref("");
+const walkKind = ref("ok");
+let walk = null;
+let walkLine = null; // the line growing on the map during a walk
+let contextLayer = null; // the grey settlement layers (never saved)
+let hereMarker = null; // "you are here" on a street map (not saved)
 const emit = defineEmits([
 	"update:modelValue",
 	"address-resolved",
@@ -318,6 +355,10 @@ function captureLocation() {
 		const bounds = map?.options?.maxBounds;
 		if (bounds && !L.latLngBounds(bounds).contains([latitude, longitude]))
 			map.setMaxBounds(null);
+		if (streetMode) {
+			showHere([latitude, longitude]);
+			return;
+		}
 		setPin(latitude, longitude);
 	};
 	navigator.geolocation.getCurrentPosition(
@@ -340,6 +381,137 @@ function captureLocation() {
 		{ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
 	);
 }
+
+// --- Urban MIS maps -----------------------------------------------------------------------------------------------
+
+function settlementName() {
+	return streetMode ? props.siblingValues?.settlement : props.docname;
+}
+
+// The settlement around the line or shape: its boundary (dashed) and its other streets, with their names on hover.
+async function loadContext() {
+	const settlement = settlementName();
+	contextLayer?.clearLayers();
+	if (!settlement || !map) return;
+	let data = null;
+	try {
+		const res = await call("janadhikara.urban_mis.api.street_map", {
+			settlement,
+			street: streetMode ? props.docname : null,
+		});
+		data = res?.message ?? res;
+	} catch {
+		return; // offline, or no access: the map works without it
+	}
+	if (!data || !map) return;
+	const add = (value, style, label) => {
+		try {
+			const geo = typeof value === "string" ? JSON.parse(value) : value;
+			const layer = L.geoJSON(geo, {
+				style: () => style,
+				pointToLayer: (_, latlng) => L.circleMarker(latlng, { ...style, radius: 4 }),
+				interactive: !!label,
+			});
+			if (label) layer.bindTooltip(label, { sticky: true });
+			contextLayer.addLayer(layer);
+		} catch {
+			// not valid GeoJSON: left out
+		}
+	};
+	if (streetMode && data.boundary)
+		add(data.boundary, { color: "#6b7280", weight: 2, dashArray: "6 4", fill: false });
+	const streetStyle = boundaryMode
+		? { color: "#2563eb", weight: 4, opacity: 0.85 }
+		: { color: "#9ca3af", weight: 5, opacity: 0.85 };
+	for (const s of data.streets || []) add(s.line, streetStyle, s.label);
+	contextLayer.bringToBack(); // under the line or shape being edited
+	bringContextIntoView(data);
+}
+
+function bringContextIntoView(data) {
+	if (!map) return;
+	let bounds = null;
+	try {
+		if (contextLayer.getLayers().length) bounds = contextLayer.getBounds();
+	} catch {
+		bounds = null;
+	}
+	if (bounds && bounds.isValid()) {
+		const limit = map.options.maxBounds;
+		if (limit && !L.latLngBounds(limit).contains(bounds)) map.setMaxBounds(null);
+		if (!drawnItems.getLayers().length)
+			map.fitBounds(bounds, { padding: [40, 40], maxZoom: 18 });
+	} else if (data.centre && !drawnItems.getLayers().length) {
+		map.setMaxBounds(null);
+		map.setView(data.centre, 17);
+	}
+}
+
+function showHere(point) {
+	if (hereMarker) hereMarker.setLatLng(point);
+	else
+		hereMarker = L.circleMarker(point, {
+			radius: 7,
+			color: "#ffffff",
+			weight: 2,
+			fillColor: "#2563eb",
+			fillOpacity: 1,
+		}).addTo(map);
+	map.setView(point, Math.max(map.getZoom(), 18));
+}
+
+function startWalk() {
+	walkStatus.value = "";
+	walk = createWalk({
+		onPoint(point) {
+			if (!map) return;
+			const limit = map.options.maxBounds;
+			if (limit && !L.latLngBounds(limit).contains(point)) map.setMaxBounds(null);
+			if (!walkLine)
+				walkLine = L.polyline([], { color: "#f97316", weight: 6, dashArray: "1 8" }).addTo(
+					map
+				);
+			walkLine.addLatLng(point);
+			showHere(point);
+		},
+		onStatus(text, kind) {
+			walkStatus.value = text;
+			walkKind.value = kind;
+			if (kind === "error") stopWalk();
+		},
+	});
+	walking.value = walk.start();
+}
+
+function stopWalk() {
+	if (!walk) return;
+	const line = walk.stop();
+	walk = null;
+	walking.value = false;
+	if (walkLine) {
+		map?.removeLayer(walkLine);
+		walkLine = null;
+	}
+	if (line.length >= 2) {
+		drawnItems.addLayer(L.polyline(line, { color: "#3b82f6", weight: 6 }));
+		commit();
+		walkStatus.value =
+			"Line added. Save the street. For a short side lane, walk it the same way; fix any stretch with the edit tool.";
+		walkKind.value = "ok";
+	} else if (walkKind.value !== "error") {
+		walkStatus.value =
+			"Too few GPS readings for a line. Walk a little further before stopping, or draw it with the line tool.";
+		walkKind.value = "weak";
+	}
+}
+
+// A street moved to another settlement: show that settlement around it.
+watch(
+	() => (streetMode ? props.siblingValues?.settlement : null),
+	(now, before) => {
+		if (streetMode && map && now !== before) loadContext();
+	}
+);
 
 // Only react to external value changes (e.g. loading an existing record) -
 // commit() already keeps the emitted value in sync for edits made through
@@ -426,21 +598,31 @@ onMounted(async () => {
 	});
 
 	drawnItems = new L.FeatureGroup().addTo(map);
+	contextLayer = new L.FeatureGroup().addTo(map);
 	drawControl = new L.Control.Draw({
 		position: "topleft",
-		draw: {
-			polyline: { shapeOptions: { color: "#3b82f6", weight: 10 } },
-			polygon: {
-				allowIntersection: false,
-				drawError: {
-					color: "#f59e0b",
-					message: "<strong>Oh snap!<strong> you can't draw that!",
-				},
-				shapeOptions: { color: "#3b82f6" },
-			},
-			circle: true,
-			rectangle: { shapeOptions: { clickable: false } },
-		},
+		draw: streetMode
+			? {
+					polyline: { shapeOptions: { color: "#3b82f6", weight: 6 } },
+					polygon: false,
+					rectangle: false,
+					circle: false,
+					circlemarker: false,
+					marker: false,
+			  }
+			: {
+					polyline: { shapeOptions: { color: "#3b82f6", weight: 10 } },
+					polygon: {
+						allowIntersection: false,
+						drawError: {
+							color: "#f59e0b",
+							message: "<strong>Oh snap!<strong> you can't draw that!",
+						},
+						shapeOptions: { color: "#3b82f6" },
+					},
+					circle: true,
+					rectangle: { shapeOptions: { clickable: false } },
+			  },
 		edit: { featureGroup: drawnItems, remove: true },
 	});
 	map.addControl(drawControl);
@@ -468,12 +650,13 @@ onMounted(async () => {
 	// once the map holds any drawn shape (a boundary), so clicking around a
 	// polygon never adds stray pins.
 	map.on("click", (e) => {
-		if (interacting || hasNonPinShapes()) return;
+		if (interacting || walking.value || streetMode || hasNonPinShapes()) return;
 		setPin(e.latlng.lat, e.latlng.lng);
 	});
 
 	loadValue(props.modelValue || null);
 	fitToShapes();
+	if (streetMode || boundaryMode) loadContext();
 
 	// If the map's container hasn't finished its own layout yet when
 	// L.map() measures it (e.g. it's still inside a CSS multi-column form
@@ -496,6 +679,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
 	sizeObserver?.disconnect();
+	walk?.stop();
 	// Forgotten first, so the delayed re-measures above (and a Back pressed mid-zoom) find no map to touch.
 	const old = map;
 	map = null;

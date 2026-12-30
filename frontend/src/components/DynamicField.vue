@@ -13,6 +13,8 @@
 			<GeoLocationField
 				:field="effField"
 				:model-value="modelValue"
+				:sibling-values="siblingValues"
+				:docname="docname"
 				@update:model-value="$emit('update:modelValue', $event)"
 				@address-resolved="(text) => $emit('address-resolved', text)"
 				@pincode-resolved="(text) => $emit('pincode-resolved', text)"
