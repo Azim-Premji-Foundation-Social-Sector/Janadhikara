@@ -11,6 +11,7 @@
   "column_break_worker_1",
   "worker_name",
   "role",
+  "post",
   "status",
   "section_break_contact",
   "mobile_number",
@@ -48,6 +49,14 @@
    "in_standard_filter": 1,
    "label": "Role",
    "options": "ORW\nProgram Manager\nOrganization Admin"
+  },
+  {
+   "fieldname": "post",
+   "fieldtype": "Select",
+   "label": "Post",
+   "in_list_view": 1,
+   "options": "\nCommunity Organiser\nArea Coordinator\nMIS Coordinator\nProgramme Manager\nOther",
+   "description": "The work this person does. Urban MIS picks the AC and CO allotted to a settlement or street by it. Role, beside it, is what the person can open in the app."
   },
   {
    "default": "Active",
@@ -99,7 +108,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-09-30 12:50:09.233686",
+ "modified": "2026-12-31 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Engine",
  "name": "Employee",

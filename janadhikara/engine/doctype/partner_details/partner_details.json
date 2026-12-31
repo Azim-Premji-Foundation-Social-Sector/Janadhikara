@@ -13,6 +13,10 @@
   "organization_name",
   "organization_code",
   "organization_type",
+  "city",
+  "partner_type",
+  "programme_manager_staff",
+  "programme_manager",
   "column_break_org_1",
   "status",
   "partner_logo",
@@ -62,6 +66,41 @@
    "in_standard_filter": 1,
    "label": "Organization Type",
    "options": "NGO\nTrust\nCBO\nFoundation\nOther"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Link",
+   "label": "City",
+   "options": "City",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "The city the partner works in. A settlement offers only the partners of its city."
+  },
+  {
+   "fieldname": "partner_type",
+   "fieldtype": "Link",
+   "label": "Type of partner",
+   "options": "Partner Type",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Implementing: does the work on the ground. Technical: capacity building and module development. Specialist: a specific service in clusters where an implementing partner already works. Organisation type, above, is the legal form."
+  },
+  {
+   "fieldname": "programme_manager_staff",
+   "fieldtype": "Link",
+   "label": "Programme Manager",
+   "options": "Employee",
+   "description": "For an implementing partner: its Programme Manager, for all its clusters. Picked from the staff register.",
+   "link_filters": "[[\"Employee\", \"post\", \"=\", \"Programme Manager\"], [\"Employee\", \"status\", \"=\", \"Active\"]]"
+  },
+  {
+   "fieldname": "programme_manager",
+   "fieldtype": "Link",
+   "label": "Programme Manager's login",
+   "options": "User",
+   "read_only": 1,
+   "fetch_from": "programme_manager_staff.user",
+   "depends_on": "eval:doc.programme_manager_staff"
   },
   {
    "fieldname": "column_break_org_1",
@@ -163,7 +202,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-13 05:03:20.625583",
+ "modified": "2026-12-31 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Engine",
  "name": "Partner Details",

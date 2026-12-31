@@ -39,18 +39,47 @@
 					class="min-w-0 scroll-mt-24"
 					:class="{ 'form-full': isFullWidth(field) }"
 				>
-					<DynamicField
-						:field="field"
-						:doctype="doctype"
-						:docname="isNew ? null : name"
-						:sibling-values="values"
-						:model-value="values[field.fieldname]"
-						@update:model-value="values[field.fieldname] = $event"
-						@address-resolved="$emit('address-resolved', $event)"
-						@pincode-resolved="$emit('pincode-resolved', $event)"
-						@location-resolved="$emit('location-resolved', $event)"
-						@geo-changed="$emit('geo-changed', $event)"
-					/>
+					<!-- Urban MIS: a question that could not be asked or answered is marked, never left blank -->
+					<div
+						v-if="unable.marked.value.has(field.fieldname)"
+						class="rounded border border-dashed border-outline-gray-3 px-3 py-2"
+					>
+						<div class="text-xs text-ink-gray-5">{{ field.label }}</div>
+						<div
+							class="mt-1 flex items-center justify-between gap-2 text-sm text-ink-gray-7"
+						>
+							<span>{{ t("Unable to capture") }}</span>
+							<button
+								type="button"
+								class="text-xs text-ink-gray-5 underline"
+								@click="unable.set(field.fieldname, false)"
+							>
+								{{ t("Answer it") }}
+							</button>
+						</div>
+					</div>
+					<template v-else>
+						<DynamicField
+							:field="field"
+							:doctype="doctype"
+							:docname="isNew ? null : name"
+							:sibling-values="values"
+							:model-value="values[field.fieldname]"
+							@update:model-value="values[field.fieldname] = $event"
+							@address-resolved="$emit('address-resolved', $event)"
+							@pincode-resolved="$emit('pincode-resolved', $event)"
+							@location-resolved="$emit('location-resolved', $event)"
+							@geo-changed="$emit('geo-changed', $event)"
+						/>
+						<button
+							v-if="unable.allowed.value.has(field.fieldname) && !field.read_only"
+							type="button"
+							class="mt-1 text-xs text-ink-gray-5 underline"
+							@click="unable.set(field.fieldname, true)"
+						>
+							{{ t("Unable to capture") }}
+						</button>
+					</template>
 				</div>
 			</div>
 			<!-- the end of a questionnaire section: save and carry on with the next one -->
@@ -68,8 +97,16 @@
 import { FormControl } from "frappe-ui";
 import DynamicField from "@/components/DynamicField.vue";
 import SectionSaveButton from "@/components/SectionSaveButton.vue";
-import { computed } from "vue";
+import { computed, inject, ref } from "vue";
 import { evaluateDependsOn } from "@/utils/dependsOn";
+import { t } from "@/utils/translate";
+
+// Set by DoctypeForm for forms that list questions which may be marked "Unable to capture"; empty for the rest.
+const unable = inject("unableToCapture", {
+	allowed: ref(new Set()),
+	marked: ref(new Set()),
+	set: () => {},
+});
 
 // Factored out of DoctypeForm.vue so the same section/column rendering
 // can be used twice from there without duplicating it verbatim: once for

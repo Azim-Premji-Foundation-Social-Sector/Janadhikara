@@ -30,6 +30,7 @@ def add_security_headers(response=None, request=None):
 
 PROGRAMME_ROLES = {"System Manager", "Program Coordinator", "Program Manager"}
 from janadhikara.patna import PATNA_RECORDS
+from janadhikara.urban_mis import URBAN_RECORDS
 
 PARTNER_FIELD = {
 	"Household Profile": "partner_organization",
@@ -40,6 +41,43 @@ PARTNER_FIELD = {
 	"Individual Profile": "implementing_org",
 }
 PARTNER_FIELD.update({doctype: "partner_organization" for doctype in PATNA_RECORDS})
+PARTNER_FIELD.update({doctype: "partner_organization" for doctype in URBAN_RECORDS})
+PARTNER_FIELD["Urban Staff Register"] = "partner_organization"
+
+# Urban MIS: a specialist partner listed on a cluster may read (never change) the listing of that cluster. How each
+# record reaches its cluster, as SQL and from a loaded record.
+_URBAN_CLUSTER_SQL = {
+	"Urban Settlement": "`tabUrban Settlement`.`cluster`",
+	"Urban Street": "`tabUrban Street`.`cluster`",
+	"Urban Household": "(select s.cluster from `tabUrban Settlement` s where s.name = `tabUrban Household`.`settlement`)",
+	"Urban Person": "(select s.cluster from `tabUrban Settlement` s where s.name = `tabUrban Person`.`settlement`)",
+}
+_READ_TYPES = {None, "read", "select", "print", "export", "report"}
+
+
+def specialist_clusters(partner):
+	"""The clusters a specialist partner is listed on."""
+	cache = getattr(frappe.local, "janadhikara_specialist", None)
+	if cache is None:
+		cache = frappe.local.janadhikara_specialist = {}
+	if partner not in cache:
+		cache[partner] = (
+			frappe.get_all(
+				"Cluster Specialist Partner",
+				filters={"partner": partner, "parenttype": "Cluster"},
+				pluck="parent",
+			)
+			if frappe.db.table_exists("Cluster Specialist Partner")
+			else []
+		)
+	return cache[partner]
+
+
+def _record_cluster(doc, doctype):
+	if doc.get("cluster"):
+		return doc.cluster
+	settlement = doc.get("settlement")
+	return frappe.db.get_value("Urban Settlement", settlement, "cluster") if settlement else None
 
 
 def user_scope(user=None):
@@ -74,7 +112,12 @@ def _query_conditions(doctype, user=None):
 		return ""
 	if kind == "none":
 		return "1=0"
-	return f"`tab{doctype}`.`{PARTNER_FIELD[doctype]}` = {frappe.db.escape(partner)}"
+	own = f"`tab{doctype}`.`{PARTNER_FIELD[doctype]}` = {frappe.db.escape(partner)}"
+	clusters = specialist_clusters(partner) if doctype in _URBAN_CLUSTER_SQL else []
+	if clusters:
+		listed = ", ".join(frappe.db.escape(c) for c in clusters)
+		return f"({own} or {_URBAN_CLUSTER_SQL[doctype]} in ({listed}))"
+	return own
 
 
 def _has_permission(doc, doctype, user=None, permission_type=None):
@@ -87,7 +130,11 @@ def _has_permission(doc, doctype, user=None, permission_type=None):
 	owner_partner = doc.get(PARTNER_FIELD[doctype])
 	if not owner_partner:
 		return True  # a record not yet tied to a partner (being created)
-	return owner_partner == partner
+	if owner_partner == partner:
+		return True
+	if doctype in _URBAN_CLUSTER_SQL and permission_type in _READ_TYPES:
+		return _record_cluster(doc, doctype) in specialist_clusters(partner)
+	return False
 
 
 def partner_conditions(user=None, **kwargs):

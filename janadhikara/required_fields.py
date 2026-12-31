@@ -64,6 +64,12 @@ REQUIRED = {
 	"PTN Entitlements": ["beneficiary", "status", "request_date", "document_type", "record_date"],
 	"PTN Weekly Visit Update": ["record_date"],
 	"PTN Mental Health Assessment": ["record_date"],
+	"Urban Land Owner": ["owner_name"],
+	"Urban Settlement": ["settlement_name", "cluster", "partner_organization", "record_date"],
+	"Urban Street": ["settlement", "street_name"],
+	"Urban Household": ["street", "household_status", "address", "record_date"],
+	"Urban Person": ["household", "member_name", "gender", "has_difficulty"],
+	"Urban Consent": ["household", "person", "consent_status"],
 }
 
 SEEDED_KEY = "janadhikara_required_seeded"

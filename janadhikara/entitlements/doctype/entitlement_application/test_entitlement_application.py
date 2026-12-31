@@ -34,13 +34,16 @@ class IntegrationTestEntitlementApplication(IntegrationTestCase):
 		).insert(ignore_permissions=True)
 
 	def worker(self):
+		# Look the user up by email: newer Frappe names users by a random id, not their email.
 		email = "test-orw-applications@example.com"
-		if not frappe.db.exists("User", email):
+		name = frappe.db.get_value("User", {"email": email})
+		if not name:
 			user = frappe.get_doc(
 				{"doctype": "User", "email": email, "first_name": "Test ORW", "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
 			user.add_roles("ORW")
-		return email
+			name = user.name
+		return name
 
 	def new_application(self, **values):
 		return frappe.get_doc(

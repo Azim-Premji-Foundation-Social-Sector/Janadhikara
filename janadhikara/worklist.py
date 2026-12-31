@@ -11,7 +11,12 @@ ordinary ToDos (reference = the household) and show up in the Worklist."""
 
 import frappe
 from frappe import _
-from frappe.desk.form.assign_to import _add, close_all_assignments
+from frappe.desk.form.assign_to import close_all_assignments
+
+try:  # Frappe 16 renamed assign_to._add to add
+	from frappe.desk.form.assign_to import _add
+except ImportError:
+	from frappe.desk.form.assign_to import add as _add
 from frappe.utils import add_days, nowdate
 
 HOUSEHOLD_DOCTYPES = ("Household Profile", "HYD Household Profile", "PTN Household Detail")

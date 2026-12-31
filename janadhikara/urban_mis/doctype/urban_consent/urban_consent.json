@@ -1,0 +1,225 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "URB-CON-.######",
+ "creation": "2026-12-30 12:00:00.000000",
+ "description": "Urban MIS: the consent of one adult of a household, recorded before the visit is closed. A parent's consent covers the children.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_who",
+  "household",
+  "person",
+  "person_name",
+  "column_break_who",
+  "notice_given",
+  "consent_status",
+  "section_how",
+  "consent_method",
+  "consent_date",
+  "column_break_how",
+  "proof",
+  "section_notes",
+  "remarks",
+  "section_assignment",
+  "partner_organization",
+  "organization_name",
+  "column_break_assignment",
+  "record_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_who",
+   "fieldtype": "Section Break",
+   "label": "Whose consent"
+  },
+  {
+   "fieldname": "household",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Household ID",
+   "options": "Urban Household"
+  },
+  {
+   "description": "An adult of this household.",
+   "fieldname": "person",
+   "fieldtype": "Link",
+   "label": "Person",
+   "options": "Urban Person"
+  },
+  {
+   "fetch_from": "person.member_name",
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_who",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "notice_given",
+   "fieldtype": "Check",
+   "label": "The notice was given and explained"
+  },
+  {
+   "description": "Given: recorded in one of the ways below. Pending: the adult was not at home, or the message has not come back yet. Declined: the person said no.",
+   "fieldname": "consent_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Consent",
+   "options": "\nGiven\nPending\nDeclined"
+  },
+  {
+   "depends_on": "eval:doc.consent_status==\"Given\"",
+   "fieldname": "section_how",
+   "fieldtype": "Section Break",
+   "label": "How it was recorded"
+  },
+  {
+   "fieldname": "consent_method",
+   "fieldtype": "Select",
+   "label": "Recorded by",
+   "mandatory_depends_on": "eval:doc.consent_status==\"Given\"",
+   "options": "\nWhatsApp link\nMissed call\nSMS\nSigned form\nPhoto with the form"
+  },
+  {
+   "default": "Today",
+   "fieldname": "consent_date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "column_break_how",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.consent_status==\"Given\"",
+   "description": "The signed form or the photo, when that was the way it was recorded.",
+   "fieldname": "proof",
+   "fieldtype": "Attach",
+   "label": "Proof"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "description": "For Pending: when it will be followed up.",
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_assignment",
+   "fieldtype": "Section Break",
+   "label": "Assignment"
+  },
+  {
+   "description": "Filled in by the app.",
+   "fetch_from": "household.partner_organization",
+   "fieldname": "partner_organization",
+   "fieldtype": "Link",
+   "label": "Partner Organization",
+   "options": "Partner Details",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "partner_organization.organization_name",
+   "fieldname": "organization_name",
+   "fieldtype": "Data",
+   "label": "Organization Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_assignment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "record_date",
+   "fieldtype": "Date",
+   "label": "Date"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Urban MIS",
+ "name": "Urban Consent",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "ORW",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "person_name,household",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "person_name",
+ "track_changes": 1
+}

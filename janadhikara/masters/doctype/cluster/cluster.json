@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-13 15:00:00.000000",
+ "modified": "2026-12-31 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Masters",
  "name": "Cluster",
@@ -16,8 +16,15 @@
  "naming_rule": "By fieldname",
  "field_order": [
   "cluster_name",
+  "city",
   "column_break_main_x",
   "enabled",
+  "section_urban_assignments",
+  "mis_coordinator_staff",
+  "mis_coordinator",
+  "column_break_urban_assignments",
+  "default_ac_staff",
+  "specialist_partners",
   "section_notes",
   "description"
  ],
@@ -31,6 +38,15 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "city",
+   "fieldtype": "Link",
+   "label": "City",
+   "options": "City",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Pick from the list. Urban MIS settlements take their city from here."
+  },
+  {
    "fieldname": "column_break_main_x",
    "fieldtype": "Column Break"
   },
@@ -40,6 +56,49 @@
    "label": "Enabled",
    "default": "1",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "section_urban_assignments",
+   "fieldtype": "Section Break",
+   "label": "Urban MIS: who works here",
+   "collapsible": 1,
+   "description": "Settlements in this cluster start with the AC given here, and show its MIS Coordinator. Specialist partners listed here can see the listing in this cluster, but not change it."
+  },
+  {
+   "fieldname": "mis_coordinator_staff",
+   "fieldtype": "Link",
+   "label": "MIS Coordinator",
+   "options": "Employee",
+   "description": "Approves the streets of this cluster. Picked from the staff register.",
+   "link_filters": "[[\"Employee\", \"post\", \"=\", \"MIS Coordinator\"], [\"Employee\", \"status\", \"=\", \"Active\"]]"
+  },
+  {
+   "fieldname": "mis_coordinator",
+   "fieldtype": "Link",
+   "label": "MIS Coordinator's login",
+   "options": "User",
+   "read_only": 1,
+   "fetch_from": "mis_coordinator_staff.user",
+   "depends_on": "eval:doc.mis_coordinator_staff"
+  },
+  {
+   "fieldname": "column_break_urban_assignments",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_ac_staff",
+   "fieldtype": "Link",
+   "label": "Default Area Coordinator",
+   "options": "Employee",
+   "description": "A new settlement in this cluster starts with this AC; it can be changed on the settlement.",
+   "link_filters": "[[\"Employee\", \"post\", \"=\", \"Area Coordinator\"], [\"Employee\", \"status\", \"=\", \"Active\"]]"
+  },
+  {
+   "fieldname": "specialist_partners",
+   "fieldtype": "Table MultiSelect",
+   "label": "Specialist partners",
+   "options": "Cluster Specialist Partner",
+   "description": "Partners giving a specific service here (for example disability), alongside the implementing partner."
   },
   {
    "fieldname": "section_notes",

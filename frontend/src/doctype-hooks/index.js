@@ -9,6 +9,7 @@ import * as settlement from "./settlement";
 import * as settlementProfile from "./settlementProfile";
 import * as hydHouseholdProfile from "./hydHouseholdProfile";
 import * as hydIndividualProfile from "./hydIndividualProfile";
+import * as urbanPerson from "./urbanPerson";
 
 const HOOKS = {
 	"Household Profile": householdProfile,
@@ -17,6 +18,7 @@ const HOOKS = {
 	"HYD Settlement Profile": settlementProfile,
 	"HYD Household Profile": hydHouseholdProfile,
 	"HYD Individual Profile": hydIndividualProfile,
+	"Urban Person": urbanPerson,
 };
 
 export function getDoctypeHooks(doctype) {

@@ -1,4 +1,5 @@
 from janadhikara.patna import PATNA_RECORDS
+from janadhikara.urban_mis import URBAN_RECORDS
 
 app_name = "janadhikara"
 app_title = "Janadhikara"
@@ -55,6 +56,8 @@ permission_query_conditions = {
 	"HYD Individual Profile": "janadhikara.security.hyd_individual_conditions",
 	"Individual Profile": "janadhikara.security.individual_conditions",
 	**{doctype: "janadhikara.security.city_record_conditions" for doctype in PATNA_RECORDS},
+	**{doctype: "janadhikara.security.city_record_conditions" for doctype in URBAN_RECORDS},
+	"Urban Staff Register": "janadhikara.security.city_record_conditions",
 }
 has_permission = {
 	"Support Ticket": "janadhikara.helpdesk.ticket_has_permission",
@@ -68,6 +71,8 @@ has_permission = {
 	"HYD Individual Profile": "janadhikara.security.hyd_individual_has_permission",
 	"Individual Profile": "janadhikara.security.individual_has_permission",
 	**{doctype: "janadhikara.security.city_record_has_permission" for doctype in PATNA_RECORDS},
+	**{doctype: "janadhikara.security.city_record_has_permission" for doctype in URBAN_RECORDS},
+	"Urban Staff Register": "janadhikara.security.city_record_has_permission",
 }
 
 # Includes in <head>
@@ -317,8 +322,20 @@ after_migrate = [
 	"janadhikara.todo_setup.ensure_todo_setup",
 	"janadhikara.translations.import_translations",
 	"janadhikara.city_pack.sync_city_packs",
+	"janadhikara.urban_mis.setup.ensure_urban_mis",
+	"janadhikara.urban_mis.staff.rebuild_after_migrate",
 ]
 doc_events = {
+	# Urban MIS: who works where (janadhikara/urban_mis/staff.py)
+	"Partner Details": {
+		"validate": "janadhikara.urban_mis.staff.check_partner",
+		"on_update": "janadhikara.urban_mis.staff.rebuild_staff_register",
+		"after_delete": "janadhikara.urban_mis.staff.rebuild_staff_register",
+	},
+	"Cluster": {
+		"validate": "janadhikara.urban_mis.staff.check_cluster",
+		"on_update": "janadhikara.urban_mis.staff.rebuild_staff_register",
+	},
 	"Property Setter": {
 		"after_insert": "janadhikara.customization_log.property_setter_created",
 		"on_update": "janadhikara.customization_log.property_setter_changed",

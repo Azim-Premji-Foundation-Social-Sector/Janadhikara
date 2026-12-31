@@ -42,6 +42,15 @@ ITEM_DESCRIPTIONS = {
 	"Sync Data": "Upload or download data",
 	"Help": "How every page works",
 	"Support": "Raise and follow requests",
+	"Urban Settlement": "Settlements to be listed",
+	"Urban Street": "Streets, their order and CO",
+	"Urban Household": "One record per family",
+	"Urban Person": "Each member of a family",
+	"Urban Consent": "Each adult's consent",
+	"Urban Land Owner": "This city's land owners",
+	"City": "The cities, each with its clusters",
+	"Partner Type": "Implementing, technical, specialist",
+	"Urban Staff Register": "Everyone on the partners' staff, and where they work",
 }
 
 # Sidebar icon per doctype (Lucide names)
@@ -63,11 +72,20 @@ ITEM_ICONS = {
 	"Validation Status": "badge-check",
 	"Cooking Fuel": "flame",
 	"Cluster": "network",
+	"City": "map",
+	"Partner Type": "tags",
+	"Urban Staff Register": "id-card",
 	"Question Bank": "list-checks",
 	"AI Guide Instruction": "book-open",
 	"Entitlement Scheme": "gift",
 	"Entitlement Match": "badge-check",
 	"Entitlement Application": "file-check",
+	"Urban Settlement": "map-pin",
+	"Urban Street": "route",
+	"Urban Household": "house",
+	"Urban Person": "users",
+	"Urban Consent": "clipboard-check",
+	"Urban Land Owner": "landmark",
 }
 
 

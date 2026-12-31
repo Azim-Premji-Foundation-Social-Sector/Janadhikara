@@ -210,9 +210,9 @@ def clear_hidden_answers(doc):
 			doc.set(df.fieldname, [] if df.fieldtype == "Table MultiSelect" else None)
 
 
-def require_shown_answers(doc):
+def require_shown_answers(doc, skip=()):
 	"""A question the form shows as mandatory (mandatory_depends_on holds) can't be left empty. Questions
-	in a hidden tab or section are not asked."""
+	in a hidden tab or section are not asked, nor those in skip (an Urban MIS question marked Unable to capture)."""
 	missing = []
 	tab_ok = section_ok = True
 	for df in doc.meta.fields:
@@ -226,6 +226,7 @@ def require_shown_answers(doc):
 			tab_ok
 			and section_ok
 			and df.mandatory_depends_on
+			and df.fieldname not in skip
 			and condition_met(doc, df.depends_on)
 			and condition_met(doc, df.mandatory_depends_on)
 			and doc.get(df.fieldname) in (None, "", [])

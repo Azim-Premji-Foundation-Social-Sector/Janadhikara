@@ -569,6 +569,7 @@ import {
 	nextTick,
 	onBeforeUnmount,
 	onMounted,
+	provide,
 	reactive,
 	ref,
 	watch,
@@ -714,6 +715,38 @@ watch(
 );
 const fields = useFormFields(metaResource);
 const formTabs = useFormTabs(metaResource);
+// Urban MIS: questions that may be marked "Unable to capture" are listed in the options of the form's hidden
+// unable_to_capture field; the record keeps the ones marked, one per line. A blank answer then means "not asked yet".
+const unableAllowed = computed(
+	() =>
+		new Set(
+			(
+				metaResource.data?.fields?.find((f) => f.fieldname === "unable_to_capture")
+					?.options || ""
+			)
+				.split("\n")
+				.filter(Boolean)
+		)
+);
+const unableMarked = computed(
+	() =>
+		new Set(
+			String(values.unable_to_capture || "")
+				.split("\n")
+				.filter((q) => unableAllowed.value.has(q))
+		)
+);
+function setUnable(fieldname, on) {
+	const marked = new Set(unableMarked.value);
+	if (on) {
+		marked.add(fieldname);
+		const field = metaResource.data?.fields?.find((f) => f.fieldname === fieldname);
+		values[fieldname] = field?.fieldtype === "Table MultiSelect" ? [] : null;
+	} else marked.delete(fieldname);
+	values.unable_to_capture =
+		[...unableAllowed.value].filter((q) => marked.has(q)).join("\n") || null;
+}
+provide("unableToCapture", { allowed: unableAllowed, marked: unableMarked, set: setUnable });
 // Questions put in a "Tab" in the Question Bank get a real tab of their own on the form, after the
 // doctype's own tabs. Each one is a tab holding the questionnaire filtered to that tab's name.
 const answersField = computed(() =>
@@ -1564,7 +1597,7 @@ function missingRequiredFields() {
 			!!field.reqd ||
 			(!!field.mandatory_depends_on &&
 				evaluateDependsOn(field.mandatory_depends_on, values));
-		if (!required) return false;
+		if (!required || unableMarked.value.has(field.fieldname)) return false;
 		const value = values[field.fieldname];
 		if (Array.isArray(value)) return value.length === 0;
 		return value === undefined || value === null || String(value).trim() === "";
@@ -1965,7 +1998,11 @@ function unansweredQuestions() {
 				continue;
 			}
 			for (const f of section.columns.flat()) {
-				if (isQuestion(f) && isEmptyAnswer(values[f.fieldname]))
+				if (
+					isQuestion(f) &&
+					!unableMarked.value.has(f.fieldname) &&
+					isEmptyAnswer(values[f.fieldname])
+				)
 					add({ fieldname: f.fieldname, label: f.label || f.fieldname });
 			}
 		}
